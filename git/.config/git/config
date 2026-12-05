@@ -46,10 +46,7 @@
     # No core.editor: git falls back to $VISUAL/$EDITOR (emacsclient, set in
     # bash/exports), so commit messages open in the running Emacs daemon.
     untrackedCache = true
-    # delta (syntax-highlighted diffs) when installed, plain less otherwise.
-    # Git runs the pager through the shell, so hosts without delta (dev
-    # desktops) still work.
-    pager = "if command -v delta >/dev/null 2>&1; then delta; else less -FMRiX; fi"
+    pager = less -FMRiX
     # Prevent commits with mixed line endings
     autocrlf = input
 
@@ -64,20 +61,6 @@
 
 [commit]
     verbose = true
-
-# ---------------------------------------------------------------------------
-# delta (only used when installed, see core.pager)
-# ---------------------------------------------------------------------------
-
-[interactive]
-    # `git add -p` hunks coloured by delta; plain cat without it
-    diffFilter = "if command -v delta >/dev/null 2>&1; then delta --color-only; else cat; fi"
-
-[delta]
-    navigate = true          # n / N jump between files in the pager
-    line-numbers = true
-    syntax-theme = gruvbox-dark
-    hunk-header-style = file line-number syntax
 
 # ---------------------------------------------------------------------------
 # Merge / Diff
