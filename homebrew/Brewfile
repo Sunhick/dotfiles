@@ -40,6 +40,7 @@ brew "zoxide"
 brew "bat"
 brew "eza"
 brew "fd"
+brew "git-delta"
 
 # System utilities
 brew "gnupg"

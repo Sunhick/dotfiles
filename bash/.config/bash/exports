@@ -28,6 +28,16 @@ fi
 export LESS="-R -F -X"
 export LESSHISTFILE="-"
 
+# bat follows the terminal theme (Gruvbox Material Dark; bat ships plain
+# gruvbox-dark, the closest built-in). Also used by delta via git config.
+export BAT_THEME="gruvbox-dark"
+
+# man pages through bat: syntax-coloured headings and flags. col strips the
+# backspace overstrike first. Falls back to less where bat is missing
+# (Debian/Ubuntu call it batcat). Resolved when man runs, not when the shell
+# starts, because Homebrew's PATH entry is added after this file.
+export MANPAGER="sh -c 'col -bx | if b=\$(command -v bat || command -v batcat); then \"\$b\" -l man -p; else less; fi'"
+
 # Development tools
 # Note: GREP_OPTIONS is deprecated and removed in newer grep versions.
 # Color is handled via aliases in ~/.config/bash/aliases instead.
