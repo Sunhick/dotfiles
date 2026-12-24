@@ -69,13 +69,20 @@ if [[ -z "$INSIDE_EMACS" && "$TERM" != "dumb" ]]; then
     autoload -Uz compinit bashcompinit
     _zcompdump="${XDG_CACHE_HOME}/zsh/zcompdump-${ZSH_VERSION}"
     [[ -d "${_zcompdump:h}" ]] || mkdir -p "${_zcompdump:h}"
-    if [[ -n ${_zcompdump}(#qN.mh+24) || ! -s "$_zcompdump" ]]; then
+    # The (#q...) age check needs extended_glob; enable it only here so
+    # `^` and `#` keep their usual meaning at the prompt (e.g. HEAD^).
+    _zcompstale=0
+    () {
+        setopt local_options extended_glob
+        [[ -n ${_zcompdump}(#qN.mh+24) || ! -s "$_zcompdump" ]] && _zcompstale=1
+    }
+    if (( _zcompstale )); then
         compinit -d "$_zcompdump"
     else
         compinit -C -d "$_zcompdump"
     fi
     bashcompinit
-    unset _zcompdump
+    unset _zcompdump _zcompstale
 
     # Match readline's inputrc: case-insensitive, up to 200 matches before
     # asking. zsh's default auto_list already lists on the first ambiguous
