@@ -41,11 +41,6 @@
 (if (file-exists-p custom-file)
     (load custom-file))
 
-;; Raise GC threshold during init for faster startup, reset after
-(setq gc-cons-threshold most-positive-fixnum)
-(add-hook 'emacs-startup-hook
-          (lambda () (setq gc-cons-threshold (* 20 1024 1024))))
-
 ;; save the previous locations of opened files (XDG compliant)
 (require 'saveplace)
 (setq-default save-place t)

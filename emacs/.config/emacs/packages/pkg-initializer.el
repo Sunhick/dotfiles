@@ -284,18 +284,18 @@
        (agent-dir (expand-file-name "emacs/site-lisp/agent-shell" data-home)))
   (when (file-directory-p shell-maker-dir)
     (add-to-list 'load-path shell-maker-dir))
-  (when (file-directory-p acp-dir)
+  ;; Load on the first C-c k: agent-shell pulls in ~76 libraries
+  ;; (dired, flymake, url, ...), about 40% of startup time.
+  (when (and (file-directory-p acp-dir) (file-directory-p agent-dir))
     (add-to-list 'load-path acp-dir)
-    (require 'acp)
-    (setq acp-logging-enabled nil))
-  (when (and (featurep 'acp) (file-directory-p agent-dir))
     (add-to-list 'load-path agent-dir)
-    (require 'agent-shell)
-
+    (setq acp-logging-enabled nil)
+    (autoload 'agent-shell "agent-shell" nil t)
     (global-set-key (kbd "C-c k") #'agent-shell)
-    (setq agent-shell-default-client
-          (acp-make-client :command (expand-file-name "~/.toolbox/bin/kiro-cli")
-                           :command-params '("acp" "--trust-all-tools")))))
+    (with-eval-after-load 'agent-shell
+      (setq agent-shell-default-client
+            (acp-make-client :command (expand-file-name "~/.toolbox/bin/kiro-cli")
+                             :command-params '("acp" "--trust-all-tools"))))))
 
 ;; ── Process manager (proced) ──────────────────────────────────────
 

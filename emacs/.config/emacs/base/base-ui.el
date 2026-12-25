@@ -133,7 +133,7 @@
 ;; I hate typing. Especially when emacs prompts
 ;; me with yes/no and i type 'y' or 'n' in a hurry
 ;; remap yes/no to y/n
-(fset 'yes-or-no-p 'y-or-n-p)
+(setq use-short-answers t)
 
 ;; Enable visual line mode
 (global-visual-line-mode 1)
