@@ -5,7 +5,7 @@ Minimal XDG-compliant configuration for [fzf](https://github.com/junegunn/fzf) (
 ## Features
 
 - **XDG compliant** - Configuration in `~/.config/fzf/`
-- **Gruvbox theme** - Matches dotfiles color scheme
+- **Terminal colors** - Follows the terminal's theme
 - **Smart tool integration** - Uses `fd` and `bat` when available
 - **Cross-platform** - Works on macOS and Linux
 
@@ -30,6 +30,6 @@ make fzf
 
 ## Configuration
 
-- **Colors**: Gruvbox Dark Hard theme
+- **Colors**: the terminal's own 16 colors
 - **File finder**: Uses `fd` if available, falls back to `find`
 - **Preview**: Uses `bat` for syntax highlighting if available

@@ -8,8 +8,8 @@
     "breadcrumbs.enabled": true,
     "editor.renderLineHighlight": "line",
     // Cursor
-    "editor.cursorStyle": "line",
-    "editor.cursorBlinking": "blink",
+    "editor.cursorStyle": "block",
+    "editor.cursorBlinking": "solid",
     // Line numbers
     "editor.lineNumbers": "on",
     "editor.renderFinalNewline": "on",
@@ -73,8 +73,8 @@
     "workbench.colorTheme": "Gruvbox Material Dark",
     // Terminal
     "terminal.integrated.scrollback": 10000,
-    "terminal.integrated.cursorStyle": "bar",
-    "terminal.integrated.cursorBlinking": true,
+    "terminal.integrated.cursorStyle": "block",
+    "terminal.integrated.cursorBlinking": false,
     // Vertical terminal tabs — always show the tab list on the side
     "terminal.integrated.tabs.enabled": true,
     "terminal.integrated.tabs.location": "right",

@@ -5,7 +5,7 @@ XDG-compliant bash configuration with modern enhancements.
 ## Features
 
 - **XDG Base Directory Specification** - Clean organization in `~/.config/bash/`
-- **Gruvbox color scheme** - Beautiful dark theme throughout
+- **Terminal colors** - Prompt, `ls` and `bat` use the terminal's own 16 colors, so they follow its theme
 - **Smart tool detection** - Automatically uses modern CLI tools when available
 - **Cross-platform support** - Works on macOS and Linux
 - **Git integration** - Useful git aliases and completion
@@ -19,13 +19,13 @@ XDG-compliant bash configuration with modern enhancements.
 - `bashrc` - Main configuration file
 - `prompt` - Custom prompt with git integration
 - `aliases` - Smart aliases that adapt to available tools
-- `colors` - Gruvbox color definitions
+- `colors` - Prompt color definitions
 - `history` - Enhanced history configuration
 - `shopt` - Shell options for better experience
 - `exports` - Environment variables
 - `darwin` - macOS-specific configuration
 - `linux` - Linux-specific configuration
-- `dir_colors` - Gruvbox theme for GNU ls
+- `dir_colors` - Colors for GNU ls and eza
 
 ## Dependencies
 

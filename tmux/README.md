@@ -16,7 +16,7 @@ Tmux supports XDG configuration when using `~/.config/tmux/tmux.conf`.
 - Emacs-style copy mode, with mod-free `v` / `y` selection
 - Bindings tuned for Miryoku (prefix, digits and split keys share the NUM layer)
 - Mouse support enabled
-- Custom color theme matching Ghostty's built-in Gruvbox Material Dark theme
+- Custom color theme matching Ghostty's [Ochre Dim](https://github.com/Sunhick/Ochre-theme) theme
 - Copies go to the system clipboard via OSC 52 (works over SSH)
 - Increased history limit (50,000 lines)
 
@@ -37,8 +37,8 @@ would shadow Emacs `digit-argument` and M-n/M-p history in readline and Emacs.
 
 `tmux.conf` holds version-agnostic settings and then sources one of:
 
-- `tmux-modern.conf` — tmux >= 2.4 (hex Gruvbox Material Dark colours, `*-style` options)
-- `tmux-legacy.conf` — tmux < 2.4, e.g. tmux 1.8 on AL2 (256-colour Gruvbox Material Dark,
+- `tmux-modern.conf` — tmux >= 2.4 (hex Ochre Dim colours, `*-style` options)
+- `tmux-legacy.conf` — tmux < 2.4, e.g. tmux 1.8 on AL2 (256-colour Ochre Dim,
   `emacs-copy` table). Same keys and behaviour as modern.
 
 `tmux-version-ge X.Y` picks between them (it checks the `tmux` on `$PATH`).

@@ -53,7 +53,7 @@ if command -v gls >/dev/null 2>&1; then
     alias lsa="gls -lah --color=auto"
 else
     # Fallback to BSD ls with LSCOLORS
-    export LSCOLORS="Dxfxcxdxbxegedabagacad"
+    export LSCOLORS="ExgxFxdxCxdadaabadacEx"
     alias ls="ls -G"
     alias l="ls -lahG"
     alias la="ls -lAhG"

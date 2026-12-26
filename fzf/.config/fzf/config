@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # FZF minimal configuration
 
-# Gruvbox color scheme
+# Colors are the terminal's own (-1 default, 0-15 palette), so fzf follows
+# its theme (Ochre Dim in Ghostty). 3 is ochre, 6 cyan, 8 gray.
 export FZF_DEFAULT_OPTS="
---color=bg+:#3c3836,bg:#1d2021,spinner:#fb4934,hl:#928374
---color=fg:#ebdbb2,header:#928374,info:#8ec07c,pointer:#fb4934
---color=marker:#fb4934,fg+:#ebdbb2,prompt:#fb4934,hl+:#fb4934
+--color=fg:-1,bg:-1,hl:3,fg+:15,bg+:0,hl+:11
+--color=prompt:3,pointer:3,marker:3,spinner:3
+--color=info:6,header:8,border:8
 --height=40%
 --layout=reverse
 --border"

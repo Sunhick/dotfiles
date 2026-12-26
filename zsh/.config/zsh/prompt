@@ -1,6 +1,6 @@
 # Prompt. Mirrors bash/prompt: [AWS profile] dir », the glyph green after
 # success and red after a failure, and the terminal title user:dir. The
-# 256-colour numbers are the ones in bash/colors.
+# colours are the terminal's own, as in bash/colors.
 
 # Single-width glyph (see bash/prompt)
 prompt_glyph='»'
@@ -25,18 +25,18 @@ _prompt_precmd() {
 
     # Show AWS profile if set (bold_orange)
     if [[ -n "$AWS_PROFILE" ]]; then
-        p+="%F{209}[${AWS_PROFILE//\%/%%}]%f "
+        p+="%F{11}[${AWS_PROFILE//\%/%%}]%f "
     fi
 
     # Current working directory (bold_cyan)
-    p+="%F{80}${REPLY}%f "
+    p+="%F{6}${REPLY}%f "
 
     # Prompt glyph: green (bold_green) after success, red (bold_red) after
     # a failed command
-    p+="%(?.%F{114}.%F{204})${prompt_glyph}%f "
+    p+="%(?.%F{2}.%F{1})${prompt_glyph}%f "
 
     PROMPT="$p"
-    PROMPT2="%F{221}>%f "
+    PROMPT2="%F{3}>%f "
 
     # Set terminal title: user:dirname
     print -Pn "\e]0;%n:${REPLY}\a"

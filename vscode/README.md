@@ -16,6 +16,6 @@ VSCode naturally follows XDG specification on Linux/macOS by storing settings in
 - Activity bar hidden for cleaner interface
 - Minimap disabled
 - Breadcrumbs disabled
-- Block cursor style
+- Block cursor, no blinking (editor and terminal)
 - Gruvbox Material Dark theme (`sainnhe.gruvbox-material` extension)
 - Auto-trim whitespace on save

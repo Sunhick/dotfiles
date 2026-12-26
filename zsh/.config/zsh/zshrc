@@ -169,7 +169,7 @@ if [[ -z "$INSIDE_EMACS" && "$TERM" != "dumb" ]]; then
     # fzf-tab: its Homebrew path is share/fzf-tab/fzf-tab.zsh
     _zplug_source fzf-tab fzf-tab.zsh
     # Same grey as ble.sh's auto_complete face
-    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=242'
+    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
     _zplug_source zsh-autosuggestions zsh-autosuggestions.zsh
     _zplug_source zsh-syntax-highlighting zsh-syntax-highlighting.zsh
 
