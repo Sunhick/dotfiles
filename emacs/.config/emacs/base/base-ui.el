@@ -144,8 +144,11 @@
 ;; 80 chars is a good width.
 (set-default 'fill-column 80)
 
-;; No blinking cursor
+;; Block cursor, no blinking. In a terminal, a non-nil `visible-cursor'
+;; makes Emacs ask for the terminal's blinking cursor.
+(setq-default cursor-type 'box)
 (blink-cursor-mode 0)
+(setq visible-cursor nil)
 
 ;; Display line & column numbers
 (setq line-number-mode t)
