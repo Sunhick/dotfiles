@@ -44,7 +44,7 @@ BLESH_DIR  := $(XDG_DATA)/blesh
 BACKUP_DIR    := $(HOME)/.dotfiles-backup/$(shell date +%Y%m%d_%H%M%S)
 LATEST_BACKUP := $(HOME)/.dotfiles-backup/latest
 
-.PHONY: help install adopt safe-install sync plan ls doctor \
+.PHONY: help submodules install adopt safe-install sync plan ls doctor \
 	check-stow backup restore list-backups prune-backups \
 	shell editors development desktop tools prune deps blesh-install bootstrap \
 	$(ALL_PKGS) $(addprefix rm-,$(ALL_PKGS)) $(addsuffix .restow,$(ALL_PKGS))
@@ -79,8 +79,13 @@ help:
 check-stow:
 	@which stow > /dev/null || ($(call log,fail,GNU Stow is not installed) && exit 1)
 
+# The Ochre theme (Emacs, Ghostty). Only fetched when missing, so a checkout
+# you moved to another commit stays there.
+submodules:
+	@[ -e ochre-theme/emacs ] || git submodule update --init ochre-theme
+
 # ── Core targets ──────────────────────────────────────────────────
-install: check-stow $(OS_PKGS)
+install: check-stow submodules $(OS_PKGS)
 safe-install: backup install
 
 # New machine: install tools first (that brings stow), then link.
@@ -144,7 +149,7 @@ adopt: check-stow
 		echo "  Discard with: git checkout -- <file>"; \
 	fi
 
-sync: check-stow $(addsuffix .restow,$(OS_PKGS))
+sync: check-stow submodules $(addsuffix .restow,$(OS_PKGS))
 
 # ── Group targets ─────────────────────────────────────────────────
 shell: check-stow $(SHELL_PKGS)

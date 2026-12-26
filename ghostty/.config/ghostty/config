@@ -16,7 +16,8 @@ font-feature = -dlig
 font-thicken = true
 
 # --- Colors -----------------------------------------------------------------
-# Built-in theme (preview others: ghostty +list-themes). tmux's theme in
+# From the ochre-theme submodule, linked in themes/ (preview others:
+# ghostty +list-themes). tmux's theme in
 # tmux-modern.conf / tmux-legacy.conf uses the same palette; keep them in step.
 theme = Ochre Dim
 # iTerm: "Brighten bold text"

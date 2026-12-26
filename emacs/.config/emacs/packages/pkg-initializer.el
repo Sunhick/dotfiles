@@ -109,11 +109,11 @@
   ;; Todo workflow
   (org-todo-keywords '((sequence "TODO(t)" "IN-PROGRESS(i)" "WAITING(w)" "|" "DONE(d)" "CANCELLED(c)")))
   (org-todo-keyword-faces
-   '(("TODO" . (:foreground "#cc241d" :weight bold))
-     ("IN-PROGRESS" . (:foreground "#d79921" :weight bold))
-     ("WAITING" . (:foreground "#b16286" :weight bold))
-     ("DONE" . (:foreground "#98971a" :weight bold))
-     ("CANCELLED" . (:foreground "#928374" :weight bold))))
+   '(("TODO" . (:foreground "#e2746b" :weight bold))
+     ("IN-PROGRESS" . (:foreground "#d8a246" :weight bold))
+     ("WAITING" . (:foreground "#c57e98" :weight bold))
+     ("DONE" . (:foreground "#99b578" :weight bold))
+     ("CANCELLED" . (:foreground "#9c9076" :weight bold))))
   ;; Logging
   (org-log-done 'time)
   (org-log-into-drawer t)
@@ -423,13 +423,18 @@
 (use-package restclient :defer t)
 
 ;; ── Theme ───────────────────────────────────────────────────────
-;; gruvbox-dark-medium: same #282828 background as Ghostty/tmux/VS Code's
-;; Gruvbox Material Dark (MELPA has no Gruvbox Material port).
+;; Ochre Dim, matching Ghostty and tmux. It isn't on MELPA yet, so load it
+;; from the ochre-theme submodule at the root of the dotfiles repo. This file
+;; is a symlink into that repo, hence `file-truename'.
 
-(use-package gruvbox-theme
-  :config
-  (mapc #'disable-theme custom-enabled-themes)
-  (load-theme 'gruvbox-dark-medium t))
+(let* ((file (file-truename (or load-file-name buffer-file-name)))
+       (root (locate-dominating-file file "ochre-theme"))
+       (dir (and root (expand-file-name "ochre-theme/emacs" root))))
+  (if (not (and dir (file-exists-p (expand-file-name "ochre-dim-theme.el" dir))))
+      (display-warning 'dotfiles "No Ochre theme: run `git submodule update --init' in the dotfiles repo")
+    (add-to-list 'custom-theme-load-path dir)
+    (mapc #'disable-theme custom-enabled-themes)
+    (load-theme 'ochre-dim t)))
 
 ;; ── Eshell prompt ────────────────────────────────────────────────
 
@@ -443,10 +448,10 @@
            (dir (abbreviate-file-name (eshell/pwd)))
            (basename (file-name-nondirectory (directory-file-name dir)))
            (basename (if (string= basename "") "~" basename))
-           (green "#98971a")
-           (red "#cc241d")
-           (cyan "#689d6a")
-           (white "#ebdbb2"))
+           (green "#99b578")
+           (red "#e2746b")
+           (cyan "#63ae9d")
+           (white "#c2b291"))
       (concat
        (propertize "φ" 'face `(:foreground ,(if (= last-status 0) green red)))
        " "

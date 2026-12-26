@@ -34,7 +34,7 @@
   ],
   "profiles": {
     "defaults": {
-      "colorScheme": "Gruvbox Dark",
+      "colorScheme": "Ochre Dim",
       "cursorShape": "filledBox",
       "font": {
         "face": "Aporetic Sans Mono",
@@ -76,7 +76,7 @@
         "source": "CanonicalGroupLimited.Ubuntu22.04LTS_79rhkp1fndgsc"
       },
       {
-        "colorScheme": "Gruvbox Dark",
+        "colorScheme": "Ochre Dim",
         "cursorShape": "filledBox",
         "font": {
           "cellHeight": "1.2",
@@ -177,6 +177,29 @@
       "selectionBackground": "#FFFFFF",
       "white": "#A89984",
       "yellow": "#D79921"
+    },
+    {
+      "background": "#151E18",
+      "black": "#475049",
+      "blue": "#8295A5",
+      "brightBlack": "#958A71",
+      "brightBlue": "#9EAFBD",
+      "brightCyan": "#88C7B8",
+      "brightGreen": "#B6CF9A",
+      "brightPurple": "#DB9CB2",
+      "brightRed": "#F6958C",
+      "brightWhite": "#D1C1A0",
+      "brightYellow": "#EEBF75",
+      "cursorColor": "#D8A246",
+      "cyan": "#63AE9D",
+      "foreground": "#C2B291",
+      "green": "#99B578",
+      "name": "Ochre Dim",
+      "purple": "#C57E98",
+      "red": "#E2746B",
+      "selectionBackground": "#2E3630",
+      "white": "#B6A889",
+      "yellow": "#D8A246"
     },
     {
       "background": "#3F3F3F",

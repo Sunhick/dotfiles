@@ -68,9 +68,9 @@
     "terminal.integrated.fontFamily": "Aporetic Sans Mono",
     "terminal.integrated.fontSize": 15,
     "terminal.integrated.fontWeight": "normal",
-    // Theme: matches Ghostty and tmux. Needs the sainnhe.gruvbox-material
-    // extension (code --install-extension sainnhe.gruvbox-material).
-    "workbench.colorTheme": "Gruvbox Material Dark",
+    // Theme: matches Ghostty and tmux. Needs the sunhick.ochre-theme
+    // extension, not on the Marketplace yet: make -C ochre-theme install-vscode
+    "workbench.colorTheme": "Ochre Dim",
     // Terminal
     "terminal.integrated.scrollback": 10000,
     "terminal.integrated.cursorStyle": "block",

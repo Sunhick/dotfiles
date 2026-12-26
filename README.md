@@ -6,7 +6,7 @@ XDG paths (`~/.config`, `~/.local/share`, `~/.cache`, `~/.local/state`).
 ## Setup
 
 ```bash
-git clone https://github.com/sunhick/dotfiles.git ~/.dotfiles
+git clone --recurse-submodules https://github.com/sunhick/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 make bootstrap   # install tools (Brewfile / apt list), then link packages
 ```
@@ -21,7 +21,11 @@ On Windows, run `./powershell/Setup.ps1` instead of `make`.
 ## Packages
 
 Each top-level directory is a Stow package, except `apt/`, `homebrew/`,
-`make/`, `powershell/` and `windows-terminal/`.
+`make/`, `powershell/`, `windows-terminal/` and `ochre-theme/`.
+
+`ochre-theme/` is a submodule with the [Ochre](https://github.com/Sunhick/Ochre-theme)
+color themes. Emacs and Ghostty load Ochre Dim from it. Update it with
+`git submodule update --remote ochre-theme`.
 
 | Group       | Packages                                                                           |
 | ----------- | ---------------------------------------------------------------------------------- |

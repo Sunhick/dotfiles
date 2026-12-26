@@ -5,7 +5,7 @@ Fast and intelligent text search configuration for ripgrep (rg).
 ## Features
 
 - **Smart defaults** - Case-insensitive search, follow symlinks, search hidden files
-- **Beautiful colors** - Gruvbox-inspired color scheme for output
+- **Beautiful colors** - ripgrep's defaults, drawn in the terminal theme's own colors
 - **Performance optimized** - Reasonable column limits and preview settings
 - **Comprehensive ignores** - Excludes common build artifacts, dependencies, and temporary files
 - **Custom file types** - Predefined types for web, config, and documentation files
@@ -33,10 +33,8 @@ stow ripgrep
 - `--hidden` - Search hidden files and directories
 - `--context=2` - Show 2 lines of context around matches
 
-### Colors (Gruvbox-inspired)
-- **Line numbers** - Yellow and bold
-- **File paths** - Green and bold
-- **Matches** - Black text on yellow background
+### Colors
+ripgrep's default colors, which follow the terminal theme (Ochre Dim).
 
 ### Custom File Types
 - `web` - HTML, CSS, JS, TS, Vue, Svelte files

@@ -1,6 +1,6 @@
 # Emacs Configuration
 
-Personal Emacs config — XDG compliant, managed with use-package, Gruvbox Dark Medium theme.
+Personal Emacs config — XDG compliant, managed with use-package, Ochre Dim theme.
 
 ## Structure
 
@@ -45,9 +45,9 @@ Aporetic Sans Mono at 15px, Aporetic Serif for variable-pitch (`base-host.el`). 
 
 ## Theme
 
-Gruvbox Dark Medium (`gruvbox-dark-medium`) — loaded via use-package in
-`pkg-initializer.el`. Closest MELPA match to the Gruvbox Material Dark used by
-Ghostty, tmux and VS Code (same `#282828` background).
+[Ochre Dim](https://github.com/Sunhick/Ochre-theme) (`ochre-dim`), matching
+Ghostty and tmux. It isn't on MELPA yet, so `pkg-initializer.el` loads it from
+the `ochre-theme` submodule at the repo root.
 
 ## References
 
