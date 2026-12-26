@@ -59,8 +59,8 @@ if command -v gls >/dev/null 2>&1; then
     alias lsa="gls -lah --color=auto"
 else
     # Fallback to BSD ls with LSCOLORS
-    # Gruvbox-inspired LSCOLORS: directories=blue, executables=green, etc.
-    export LSCOLORS="Dxfxcxdxbxegedabagacad"
+    # Same colors as dir_colors: directories=blue, links=cyan, executables=green
+    export LSCOLORS="ExgxFxdxCxdadaabadacEx"
     alias ls="ls -G"
     alias l="ls -lahG"
     alias la="ls -lAhG"

@@ -18,7 +18,7 @@ font-thicken = true
 # --- Colors -----------------------------------------------------------------
 # Built-in theme (preview others: ghostty +list-themes). tmux's theme in
 # tmux-modern.conf / tmux-legacy.conf uses the same palette; keep them in step.
-theme = Gruvbox Material Dark
+theme = Ochre Dim
 # iTerm: "Brighten bold text"
 bold-color = bright
 # Nudge colour pairs that would be unreadable (e.g. a tool printing dark grey

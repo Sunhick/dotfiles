@@ -14,7 +14,7 @@ brew "tree"
 brew "htop"
 brew "tmux"
 brew "stow"
-# GNU ls/dircolors (gls, gdircolors) for the gruvbox dir_colors theme
+# GNU ls/dircolors (gls, gdircolors) for bash/dir_colors
 brew "coreutils"
 
 # Development tools

@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
 # -*- mode: shell-script -*-
 
-# Vibrant dark-terminal theme — high contrast, easy on the eyes
-red="\[\e[38;5;196m\]"            # vivid red
-green="\[\e[38;5;40m\]"           # strong green
+# The terminal's own 16 colors, so the prompt follows the terminal theme
+# (Ochre Dim in Ghostty), over ssh too. zsh/prompt uses the same ones.
+red="\[\e[31m\]"
+green="\[\e[32m\]"
 
-bold_black="\[\e[38;5;245m\]"     # medium gray (visible on dark bg)
-bold_red="\[\e[38;5;204m\]"       # soft coral red
-bold_green="\[\e[38;5;114m\]"     # fresh green (not neon)
-bold_yellow="\[\e[38;5;221m\]"    # warm gold (readable on dark)
-bold_blue="\[\e[38;5;75m\]"       # sky blue
-bold_purple="\[\e[38;5;141m\]"    # soft lavender
-bold_cyan="\[\e[38;5;80m\]"       # actual cyan/teal
-bold_white="\[\e[38;5;252m\]"     # off-white (less glare)
-bold_orange="\[\e[38;5;209m\]"    # warm salmon orange
+bold_black="\[\e[90m\]"          # gray
+bold_red="\[\e[31m\]"
+bold_green="\[\e[32m\]"
+bold_yellow="\[\e[33m\]"         # ochre
+bold_blue="\[\e[34m\]"
+bold_purple="\[\e[35m\]"
+bold_cyan="\[\e[36m\]"
+bold_white="\[\e[37m\]"
+bold_orange="\[\e[93m\]"         # bright ochre: the palette has no orange
 
-orange_bg="\[\e[48;5;208m\]\[\e[38;5;232m\]"  # black text on vivid orange
+orange_bg="\[\e[7;33m\]"         # terminal background colour on ochre
 bg_reset="\[\e[0m\]"
 reset_color="\[\e[0m\]"

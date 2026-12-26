@@ -1,6 +1,5 @@
-# Gruvbox Dark Hard theme for dircolors
-# Based on gruvbox color palette by morhetz
-# https://github.com/morhetz/gruvbox
+# ls colors from the terminal's own 16-color palette, so they follow the
+# terminal theme (Ochre Dim in Ghostty), over ssh too.
 
 # Terminal support
 TERM Eterm
@@ -31,313 +30,308 @@ TERM xterm-256color
 TERM screen-256color
 TERM tmux-256color
 
-# Gruvbox color codes (256-color):
-# bg0_h: 234    fg0: 229      red: 167      green: 142    yellow: 214
-# bg0: 235      fg1: 223      bright_red: 203   bright_green: 107   bright_yellow: 214
-# bg1: 237      fg2: 250      orange: 208   blue: 109     purple: 175
-# bg2: 239      fg3: 248      bright_orange: 208   bright_blue: 109   bright_purple: 175
-# bg3: 241      fg4: 246      aqua: 108     gray: 245
-# bg4: 243                    bright_aqua: 108
+# Codes: 31 red  32 green  33 yellow (ochre)  34 blue  35 magenta  36 cyan
+#        90 gray  93 bright yellow  1 bold  2 dim  4 underline  7 reverse
 
 # Basic file types
-RESET 0                 # reset to normal color
-NORMAL 00               # no color code at all
-FILE 00                 # regular file: use no color at all
-DIR 38;5;109;1          # directory - bright blue
-LINK 38;5;108           # symbolic link - aqua
-MULTIHARDLINK 00        # regular file with more than one link
-FIFO 38;5;214;48;5;235  # pipe - yellow on bg
-SOCK 38;5;175;1         # socket - bright purple
-DOOR 38;5;175;1         # door - bright purple
-BLK 38;5;208;48;5;235   # block device - orange on bg
-CHR 38;5;208;48;5;235   # character device - orange on bg
-ORPHAN 38;5;167;48;5;235;1  # orphaned symlink - red on bg
-MISSING 00              # missing file
-SETUID 38;5;229;48;5;167    # setuid - fg on red
-SETGID 38;5;229;48;5;214    # setgid - fg on yellow
-CAPABILITY 38;5;229;48;5;167 # file with capability - fg on red
-STICKY_OTHER_WRITABLE 38;5;235;48;5;142 # sticky+other writable - bg on green
-OTHER_WRITABLE 38;5;109;48;5;235        # other writable - blue on bg
-STICKY 38;5;229;48;5;109                # sticky - fg on blue
+RESET 0                    # reset to normal color
+NORMAL 00                  # no color code at all
+FILE 00                    # regular file: use no color at all
+DIR 34;1                   # directory - bright blue
+LINK 36                    # symbolic link - cyan
+MULTIHARDLINK 00           # regular file with more than one link
+FIFO 33                    # pipe - yellow
+SOCK 35;1                  # socket - bright purple
+DOOR 35;1                  # door - bright purple
+BLK 93                     # block device - bright yellow
+CHR 93                     # character device - bright yellow
+ORPHAN 31;1                # orphaned symlink - red
+MISSING 00                 # missing file
+SETUID 7;31                # setuid - reverse red
+SETGID 7;33                # setgid - reverse yellow
+CAPABILITY 7;31            # file with capability - reverse red
+STICKY_OTHER_WRITABLE 7;32 # sticky+other writable - reverse green
+OTHER_WRITABLE 34;4        # other writable - underlined blue
+STICKY 7;34                # sticky - reverse blue
 
 # Executables - bright green
-EXEC 38;5;142;1
+EXEC 32;1
 
 # Archives - red
-.tar 38;5;167
-.tgz 38;5;167
-.arc 38;5;167
-.arj 38;5;167
-.taz 38;5;167
-.lha 38;5;167
-.lz4 38;5;167
-.lzh 38;5;167
-.lzma 38;5;167
-.tlz 38;5;167
-.txz 38;5;167
-.tzo 38;5;167
-.t7z 38;5;167
-.zip 38;5;167
-.z 38;5;167
-.dz 38;5;167
-.gz 38;5;167
-.lrz 38;5;167
-.lz 38;5;167
-.lzo 38;5;167
-.xz 38;5;167
-.zst 38;5;167
-.tzst 38;5;167
-.bz2 38;5;167
-.bz 38;5;167
-.tbz 38;5;167
-.tbz2 38;5;167
-.tz 38;5;167
-.deb 38;5;167
-.rpm 38;5;167
-.jar 38;5;167
-.war 38;5;167
-.ear 38;5;167
-.sar 38;5;167
-.rar 38;5;167
-.alz 38;5;167
-.ace 38;5;167
-.zoo 38;5;167
-.cpio 38;5;167
-.7z 38;5;167
-.rz 38;5;167
-.cab 38;5;167
-.wim 38;5;167
-.swm 38;5;167
-.dwm 38;5;167
-.esd 38;5;167
+.tar 31
+.tgz 31
+.arc 31
+.arj 31
+.taz 31
+.lha 31
+.lz4 31
+.lzh 31
+.lzma 31
+.tlz 31
+.txz 31
+.tzo 31
+.t7z 31
+.zip 31
+.z 31
+.dz 31
+.gz 31
+.lrz 31
+.lz 31
+.lzo 31
+.xz 31
+.zst 31
+.tzst 31
+.bz2 31
+.bz 31
+.tbz 31
+.tbz2 31
+.tz 31
+.deb 31
+.rpm 31
+.jar 31
+.war 31
+.ear 31
+.sar 31
+.rar 31
+.alz 31
+.ace 31
+.zoo 31
+.cpio 31
+.7z 31
+.rz 31
+.cab 31
+.wim 31
+.swm 31
+.dwm 31
+.esd 31
 
 # Images - purple
-.jpg 38;5;175
-.jpeg 38;5;175
-.mjpg 38;5;175
-.mjpeg 38;5;175
-.gif 38;5;175
-.bmp 38;5;175
-.pbm 38;5;175
-.pgm 38;5;175
-.ppm 38;5;175
-.tga 38;5;175
-.xbm 38;5;175
-.xpm 38;5;175
-.tif 38;5;175
-.tiff 38;5;175
-.png 38;5;175
-.svg 38;5;175
-.svgz 38;5;175
-.mng 38;5;175
-.pcx 38;5;175
-.webp 38;5;175
-.ico 38;5;175
-.heic 38;5;175
-.heif 38;5;175
-.avif 38;5;175
-.jxl 38;5;175
+.jpg 35
+.jpeg 35
+.mjpg 35
+.mjpeg 35
+.gif 35
+.bmp 35
+.pbm 35
+.pgm 35
+.ppm 35
+.tga 35
+.xbm 35
+.xpm 35
+.tif 35
+.tiff 35
+.png 35
+.svg 35
+.svgz 35
+.mng 35
+.pcx 35
+.webp 35
+.ico 35
+.heic 35
+.heif 35
+.avif 35
+.jxl 35
 
 # Videos - bright purple
-.mov 38;5;175;1
-.mpg 38;5;175;1
-.mpeg 38;5;175;1
-.m2v 38;5;175;1
-.mkv 38;5;175;1
-.webm 38;5;175;1
-.ogm 38;5;175;1
-.mp4 38;5;175;1
-.m4v 38;5;175;1
-.mp4v 38;5;175;1
-.vob 38;5;175;1
-.qt 38;5;175;1
-.nuv 38;5;175;1
-.wmv 38;5;175;1
-.asf 38;5;175;1
-.rm 38;5;175;1
-.rmvb 38;5;175;1
-.flc 38;5;175;1
-.avi 38;5;175;1
-.fli 38;5;175;1
-.flv 38;5;175;1
-.gl 38;5;175;1
-.dl 38;5;175;1
-.xcf 38;5;175;1
-.xwd 38;5;175;1
-.yuv 38;5;175;1
-.cgm 38;5;175;1
-.emf 38;5;175;1
-.ogv 38;5;175;1
-.ogx 38;5;175;1
+.mov 35;1
+.mpg 35;1
+.mpeg 35;1
+.m2v 35;1
+.mkv 35;1
+.webm 35;1
+.ogm 35;1
+.mp4 35;1
+.m4v 35;1
+.mp4v 35;1
+.vob 35;1
+.qt 35;1
+.nuv 35;1
+.wmv 35;1
+.asf 35;1
+.rm 35;1
+.rmvb 35;1
+.flc 35;1
+.avi 35;1
+.fli 35;1
+.flv 35;1
+.gl 35;1
+.dl 35;1
+.xcf 35;1
+.xwd 35;1
+.yuv 35;1
+.cgm 35;1
+.emf 35;1
+.ogv 35;1
+.ogx 35;1
 
-# Audio - aqua
-.aac 38;5;108
-.au 38;5;108
-.flac 38;5;108
-.m4a 38;5;108
-.mid 38;5;108
-.midi 38;5;108
-.mka 38;5;108
-.mp3 38;5;108
-.mpc 38;5;108
-.ogg 38;5;108
-.ra 38;5;108
-.wav 38;5;108
-.oga 38;5;108
-.opus 38;5;108
-.spx 38;5;108
-.xspf 38;5;108
+# Audio - cyan
+.aac 36
+.au 36
+.flac 36
+.m4a 36
+.mid 36
+.midi 36
+.mka 36
+.mp3 36
+.mpc 36
+.ogg 36
+.ra 36
+.wav 36
+.oga 36
+.opus 36
+.spx 36
+.xspf 36
 
 # Documents - yellow
-.pdf 38;5;214
-.ps 38;5;214
-.txt 38;5;214
-.patch 38;5;214
-.diff 38;5;214
-.log 38;5;214
-.tex 38;5;214
-.doc 38;5;214
-.docx 38;5;214
-.odt 38;5;214
-.rtf 38;5;214
+.pdf 33
+.ps 33
+.txt 33
+.patch 33
+.diff 33
+.log 33
+.tex 33
+.doc 33
+.docx 33
+.odt 33
+.rtf 33
 
-# Markup/Config - orange
-.html 38;5;208
-.htm 38;5;208
-.xml 38;5;208
-.md 38;5;208
-.markdown 38;5;208
-.rst 38;5;208
-.org 38;5;208
-.json 38;5;208
-.yml 38;5;208
-.yaml 38;5;208
-.toml 38;5;208
-.ini 38;5;208
-.cfg 38;5;208
-.conf 38;5;208
-.config 38;5;208
+# Markup/Config - bright yellow
+.html 93
+.htm 93
+.xml 93
+.md 93
+.markdown 93
+.rst 93
+.org 93
+.json 93
+.yml 93
+.yaml 93
+.toml 93
+.ini 93
+.cfg 93
+.conf 93
+.config 93
 
 # Source code - green
-.c 38;5;142
-.cpp 38;5;142
-.cxx 38;5;142
-.cc 38;5;142
-.py 38;5;142
-.rb 38;5;142
-.js 38;5;142
-.ts 38;5;142
-.jsx 38;5;142
-.tsx 38;5;142
-.mjs 38;5;142
-.cjs 38;5;142
-.go 38;5;142
-.rs 38;5;142
-.java 38;5;142
-.kt 38;5;142
-.kts 38;5;142
-.swift 38;5;142
-.php 38;5;142
-.pl 38;5;142
-.sh 38;5;142
-.bash 38;5;142
-.zsh 38;5;142
-.fish 38;5;142
-.vim 38;5;142
-.lua 38;5;142
-.el 38;5;142
-.r 38;5;142
-.R 38;5;142
-.sql 38;5;142
-.css 38;5;142
-.scss 38;5;142
-.sass 38;5;142
-.less 38;5;142
-.zig 38;5;142
-.nix 38;5;142
-.wasm 38;5;142
+.c 32
+.cpp 32
+.cxx 32
+.cc 32
+.py 32
+.rb 32
+.js 32
+.ts 32
+.jsx 32
+.tsx 32
+.mjs 32
+.cjs 32
+.go 32
+.rs 32
+.java 32
+.kt 32
+.kts 32
+.swift 32
+.php 32
+.pl 32
+.sh 32
+.bash 32
+.zsh 32
+.fish 32
+.vim 32
+.lua 32
+.el 32
+.r 32
+.R 32
+.sql 32
+.css 32
+.scss 32
+.sass 32
+.less 32
+.zig 32
+.nix 32
+.wasm 32
 
-# Headers / interfaces - dimmer green
-.h 38;5;107
-.hpp 38;5;107
-.hxx 38;5;107
-.class 38;5;107
+# Headers / interfaces - dim green
+.h 2;32
+.hpp 2;32
+.hxx 2;32
+.class 2;32
 
-# Infrastructure / schema - bright orange
-.tf 38;5;208;1
-.tfvars 38;5;208;1
-.hcl 38;5;208;1
-.graphql 38;5;208;1
-.gql 38;5;208;1
-.proto 38;5;208;1
+# Infrastructure / schema - bold bright yellow
+.tf 93;1
+.tfvars 93;1
+.hcl 93;1
+.graphql 93;1
+.gql 93;1
+.proto 93;1
 
 # Build / project files - yellow
-*Makefile 38;5;214;1
-*Dockerfile 38;5;214;1
-*Containerfile 38;5;214;1
-*Justfile 38;5;214;1
-*CMakeLists.txt 38;5;214;1
-*Cargo.toml 38;5;214;1
-*go.mod 38;5;214;1
-*package.json 38;5;214;1
-*Gemfile 38;5;214;1
-*Rakefile 38;5;214;1
-*Brewfile 38;5;214;1
+*Makefile 33;1
+*Dockerfile 33;1
+*Containerfile 33;1
+*Justfile 33;1
+*CMakeLists.txt 33;1
+*Cargo.toml 33;1
+*go.mod 33;1
+*package.json 33;1
+*Gemfile 33;1
+*Rakefile 33;1
+*Brewfile 33;1
 
-# Lockfiles - dim gray
-*package-lock.json 38;5;241
-*yarn.lock 38;5;241
-*Cargo.lock 38;5;241
-*Gemfile.lock 38;5;241
-*go.sum 38;5;241
-*pnpm-lock.yaml 38;5;241
+# Lockfiles - gray
+*package-lock.json 90
+*yarn.lock 90
+*Cargo.lock 90
+*Gemfile.lock 90
+*go.sum 90
+*pnpm-lock.yaml 90
 
-# Build artifacts - dim gray
-.o 38;5;241
-.a 38;5;241
-.so 38;5;241
-.dylib 38;5;241
-.pyc 38;5;241
-.pyo 38;5;241
-.elc 38;5;241
-.eln 38;5;241
+# Build artifacts - gray
+.o 90
+.a 90
+.so 90
+.dylib 90
+.pyc 90
+.pyo 90
+.elc 90
+.eln 90
 
 # Executables - bright green
-.exe 38;5;142;1
-.msi 38;5;142;1
-.dmg 38;5;142;1
-.pkg 38;5;142;1
-.app 38;5;142;1
-.AppImage 38;5;142;1
+.exe 32;1
+.msi 32;1
+.dmg 32;1
+.pkg 32;1
+.app 32;1
+.AppImage 32;1
 
 # Backup/temp files - gray
-*~ 38;5;245
-*# 38;5;245
-.bak 38;5;245
-.old 38;5;245
-.orig 38;5;245
-.part 38;5;245
-.rej 38;5;245
-.swp 38;5;245
-.tmp 38;5;245
-.temp 38;5;245
-.cache 38;5;245
-.lock 38;5;245
-.pid 38;5;245
-.dpkg-dist 38;5;245
-.dpkg-old 38;5;245
-.ucf-dist 38;5;245
-.ucf-new 38;5;245
-.ucf-old 38;5;245
-.rpmnew 38;5;245
-.rpmorig 38;5;245
-.rpmsave 38;5;245
+*~ 90
+*# 90
+.bak 90
+.old 90
+.orig 90
+.part 90
+.rej 90
+.swp 90
+.tmp 90
+.temp 90
+.cache 90
+.lock 90
+.pid 90
+.dpkg-dist 90
+.dpkg-old 90
+.ucf-dist 90
+.ucf-new 90
+.ucf-old 90
+.rpmnew 90
+.rpmorig 90
+.rpmsave 90
 
-# Git files - bright orange
-.gitignore 38;5;208;1
-.gitmodules 38;5;208;1
-.gitattributes 38;5;208;1
+# Git files - bold bright yellow
+.gitignore 93;1
+.gitmodules 93;1
+.gitattributes 93;1
 
 # Environment files
-.env 38;5;214;1
+.env 33;1
 

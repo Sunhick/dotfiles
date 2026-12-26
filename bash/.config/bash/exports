@@ -28,9 +28,9 @@ fi
 export LESS="-R -F -X"
 export LESSHISTFILE="-"
 
-# bat follows the terminal theme (Gruvbox Material Dark; bat ships plain
-# gruvbox-dark, the closest built-in). Also used by delta via git config.
-export BAT_THEME="gruvbox-dark"
+# bat's `ansi` theme uses the terminal's own 16 colors, so it follows the
+# terminal theme (Ochre Dim in Ghostty).
+export BAT_THEME="ansi"
 
 # man pages through bat: syntax-coloured headings and flags. col strips the
 # backspace overstrike first. Falls back to less where bat is missing

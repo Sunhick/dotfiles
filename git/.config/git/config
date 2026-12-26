@@ -97,17 +97,16 @@
 [color]
     ui = auto
 
-# Diff colours from the Gruvbox Material palette (Ghostty theme), so + and
-# - lines stay bright instead of the terminal's muted ANSI red/green.
-# Moved lines (diff.colorMoved = zebra) keep git's default colours.
+# Diff colours from the terminal's own 16 colors, so they follow its theme
+# (Ochre Dim in Ghostty). Context lines use the terminal's text color, and
+# moved lines (diff.colorMoved = zebra) keep git's default colours.
 [color "diff"]
-    meta = "#d8a657" bold       # diff --git / index / --- / +++ headers
-    frag = "#7daea3" bold       # @@ hunk headers
-    func = "#89b482"            # function name after @@
-    old = "#ea6962"             # removed (-) lines
-    new = "#a9b665"             # added (+) lines
-    context = "#d4be98"
-    whitespace = "#ea6962" reverse  # trailing whitespace on added lines
+    meta = yellow bold          # diff --git / index / --- / +++ headers
+    frag = blue bold            # @@ hunk headers
+    func = cyan                 # function name after @@
+    old = red                   # removed (-) lines
+    new = green                 # added (+) lines
+    whitespace = red reverse    # trailing whitespace on added lines
 
 # List output (branch, tag, status untracked) in columns when on a terminal
 [column]
