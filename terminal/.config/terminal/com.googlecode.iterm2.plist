@@ -745,13 +745,13 @@
 				<key>Alpha Component</key>
 				<real>1.0</real>
 				<key>Blue Component</key>
-				<real>0.4196078431372549</real>
+				<real>0.3411764705882353</real>
 				<key>Color Space</key>
 				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.4549019607843137</real>
+				<real>0.45098039215686275</real>
 				<key>Red Component</key>
-				<real>0.8862745098039215</real>
+				<real>0.9215686274509803</real>
 			</dict>
 			<key>Ansi 10 Color</key>
 			<dict>
@@ -927,13 +927,13 @@
 				<key>Alpha Component</key>
 				<real>1.0</real>
 				<key>Blue Component</key>
-				<real>0.5490196078431373</real>
+				<real>0.49019607843137253</real>
 				<key>Color Space</key>
 				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.5843137254901961</real>
+				<real>0.5882352941176471</real>
 				<key>Red Component</key>
-				<real>0.9647058823529412</real>
+				<real>0.996078431372549</real>
 			</dict>
 			<key>Background Color</key>
 			<dict>
@@ -1104,13 +1104,13 @@
 				<key>Alpha Component</key>
 				<real>1.0</real>
 				<key>Blue Component</key>
-				<real>0.4196078431372549</real>
+				<real>0.3411764705882353</real>
 				<key>Color Space</key>
 				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.4549019607843137</real>
+				<real>0.45098039215686275</real>
 				<key>Red Component</key>
-				<real>0.8862745098039215</real>
+				<real>0.9215686274509803</real>
 			</dict>
 			<key>Ansi 10 Color</key>
 			<dict>
@@ -1286,13 +1286,13 @@
 				<key>Alpha Component</key>
 				<real>1.0</real>
 				<key>Blue Component</key>
-				<real>0.5490196078431373</real>
+				<real>0.49019607843137253</real>
 				<key>Color Space</key>
 				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.5843137254901961</real>
+				<real>0.5882352941176471</real>
 				<key>Red Component</key>
-				<real>0.9647058823529412</real>
+				<real>0.996078431372549</real>
 			</dict>
 			<key>BM Growl</key>
 			<true/>

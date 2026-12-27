@@ -109,7 +109,7 @@
   ;; Todo workflow
   (org-todo-keywords '((sequence "TODO(t)" "IN-PROGRESS(i)" "WAITING(w)" "|" "DONE(d)" "CANCELLED(c)")))
   (org-todo-keyword-faces
-   '(("TODO" . (:foreground "#e2746b" :weight bold))
+   '(("TODO" . (:foreground "#eb7357" :weight bold))
      ("IN-PROGRESS" . (:foreground "#d8a246" :weight bold))
      ("WAITING" . (:foreground "#c57e98" :weight bold))
      ("DONE" . (:foreground "#99b578" :weight bold))
@@ -449,7 +449,7 @@
            (basename (file-name-nondirectory (directory-file-name dir)))
            (basename (if (string= basename "") "~" basename))
            (green "#99b578")
-           (red "#e2746b")
+           (red "#eb7357")
            (cyan "#63ae9d")
            (white "#c2b291"))
       (concat
