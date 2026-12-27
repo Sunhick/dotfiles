@@ -57,7 +57,9 @@
     "editor.scrollBeyondLastColumn": 5,
     // Brackets
     "editor.matchBrackets": "always",
-    "editor.guides.bracketPairs": "active",
+    // No lines marking the scope the cursor is in
+    "editor.guides.bracketPairs": false,
+    "editor.guides.highlightActiveIndentation": false,
     "editor.bracketPairColorization.enabled": true,
     // Font
     "editor.fontFamily": "Aporetic Sans Mono",
