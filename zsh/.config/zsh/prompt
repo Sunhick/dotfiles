@@ -1,0 +1,70 @@
+# Prompt. Mirrors bash/prompt: [AWS profile] dir », the glyph green after
+# success and red after a failure, and the terminal title user:dir. The
+# colours are the terminal's own, as in bash/colors.
+
+# Single-width glyph (see bash/prompt)
+prompt_glyph='»'
+
+autoload -Uz add-zsh-hook
+
+# Basename of the current directory, ~ for home and / for root: bash's \W.
+# (zsh's %1~ shows /tmp where \W shows tmp.) Sets REPLY, %-escaped.
+_prompt_dir() {
+    REPLY=${PWD/#$HOME/\~}
+    [[ $REPLY == / ]] || REPLY=${REPLY:t}
+    REPLY=${REPLY//\%/%%}
+}
+
+# Rebuilt before each prompt (bash: prompt_command via PROMPT_COMMAND).
+# add-zsh-hook keeps hooks other tools (zoxide, mise, direnv) installed.
+# %? in the prompt is the last command's status (precmd does not change it).
+# No variable named `prompt` here: in zsh it is the same as PROMPT.
+_prompt_precmd() {
+    local p="" REPLY
+    _prompt_dir
+
+    # Show AWS profile if set (bold_orange)
+    if [[ -n "$AWS_PROFILE" ]]; then
+        p+="%F{11}[${AWS_PROFILE//\%/%%}]%f "
+    fi
+
+    # Current working directory (bold_cyan)
+    p+="%F{6}${REPLY}%f "
+
+    # Prompt glyph: green (bold_green) after success, red (bold_red) after
+    # a failed command
+    p+="%(?.%F{2}.%F{1})${prompt_glyph}%f "
+
+    PROMPT="$p"
+    PROMPT2="%F{3}>%f "
+
+    # Set terminal title: user:dirname
+    print -Pn "\e]0;%n:${REPLY}\a"
+
+    # Steady block cursor (DECSCUSR 2), in case a program left it a bar.
+    # Done here rather than by Ghostty's shell integration so it also
+    # happens in shells on ssh hosts.
+    [[ "$TERM" == linux ]] || print -n "\e[2 q"
+
+    # Turn off mouse reporting, focus events and modifyOtherKeys. A program
+    # that died without resetting them (remote tmux when ssh drops after
+    # sleep, a killed `emacs -nw`) leaves clicks typed as `0;102;32M` and
+    # Ctrl keys as `27;5;97~`. Bracketed paste (2004) is left on; zle
+    # uses it.
+    [[ "$TERM" == linux ]] || print -n "\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?1015l\e[?1004l\e[>4m"
+}
+
+# Inside Emacs shell-mode: plain prompt, no escapes
+_emacs_prompt_precmd() {
+    local REPLY
+    _prompt_dir
+    PROMPT="%(?.φ.x) ${REPLY} » "
+}
+
+if [[ -n "$INSIDE_EMACS" ]]; then
+    add-zsh-hook precmd _emacs_prompt_precmd
+elif [[ "$TERM" == "dumb" || "$TERM" == "unknown" ]]; then
+    PROMPT='> '
+else
+    add-zsh-hook precmd _prompt_precmd
+fi

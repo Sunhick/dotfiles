@@ -1,14 +1,14 @@
 # PowerShell Prompt Configuration
 # Mirrors bash prompt: [AWS_PROFILE] φ dirname ❯
 
-#region Colors — matching bash vibrant_colors theme
+#region Colors — the terminal's own 16, as in bash/colors
 $Colors = @{
-    BoldRed    = "`e[38;5;204m"
-    BoldGreen  = "`e[38;5;114m"
-    BoldBlue   = "`e[38;5;75m"
-    BoldCyan   = "`e[38;5;80m"
-    BoldWhite  = "`e[38;5;252m"
-    BoldOrange = "`e[38;5;209m"
+    BoldRed    = "`e[31m"
+    BoldGreen  = "`e[32m"
+    BoldBlue   = "`e[34m"
+    BoldCyan   = "`e[36m"
+    BoldWhite  = "`e[37m"
+    BoldOrange = "`e[93m"
     Reset      = "`e[0m"
 }
 #endregion

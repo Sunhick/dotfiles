@@ -1,0 +1,3 @@
+[submodule "ochre-theme"]
+	path = ochre-theme
+	url = https://github.com/Sunhick/Ochre-theme.git

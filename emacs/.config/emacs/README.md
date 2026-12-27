@@ -1,6 +1,6 @@
 # Emacs Configuration
 
-Personal Emacs config — XDG compliant, managed with use-package, Gruvbox Dark Hard theme.
+Personal Emacs config — XDG compliant, managed with use-package, Ochre Dim theme.
 
 ## Structure
 
@@ -41,11 +41,13 @@ See [emacs-keybindings.md](emacs-keybindings.md) for a comprehensive reference.
 
 ## Font
 
-Iosevka Comfy at 15px (`base-host.el`). Falls back to default if not installed.
+Aporetic Sans Mono at 15px, Aporetic Serif for variable-pitch (`base-host.el`). Falls back to default if not installed.
 
 ## Theme
 
-Gruvbox Dark Hard — loaded via use-package in `pkg-initializer.el`.
+[Ochre Dim](https://github.com/Sunhick/Ochre-theme) (`ochre-dim`), matching
+Ghostty and tmux. It isn't on MELPA yet, so `pkg-initializer.el` loads it from
+the `ochre-theme` submodule at the repo root.
 
 ## References
 

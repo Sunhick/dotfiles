@@ -109,11 +109,11 @@
   ;; Todo workflow
   (org-todo-keywords '((sequence "TODO(t)" "IN-PROGRESS(i)" "WAITING(w)" "|" "DONE(d)" "CANCELLED(c)")))
   (org-todo-keyword-faces
-   '(("TODO" . (:foreground "#cc241d" :weight bold))
-     ("IN-PROGRESS" . (:foreground "#d79921" :weight bold))
-     ("WAITING" . (:foreground "#b16286" :weight bold))
-     ("DONE" . (:foreground "#98971a" :weight bold))
-     ("CANCELLED" . (:foreground "#928374" :weight bold))))
+   '(("TODO" . (:foreground "#eb7357" :weight bold))
+     ("IN-PROGRESS" . (:foreground "#d8a246" :weight bold))
+     ("WAITING" . (:foreground "#c57e98" :weight bold))
+     ("DONE" . (:foreground "#99b578" :weight bold))
+     ("CANCELLED" . (:foreground "#9c9076" :weight bold))))
   ;; Logging
   (org-log-done 'time)
   (org-log-into-drawer t)
@@ -284,18 +284,18 @@
        (agent-dir (expand-file-name "emacs/site-lisp/agent-shell" data-home)))
   (when (file-directory-p shell-maker-dir)
     (add-to-list 'load-path shell-maker-dir))
-  (when (file-directory-p acp-dir)
+  ;; Load on the first C-c k: agent-shell pulls in ~76 libraries
+  ;; (dired, flymake, url, ...), about 40% of startup time.
+  (when (and (file-directory-p acp-dir) (file-directory-p agent-dir))
     (add-to-list 'load-path acp-dir)
-    (require 'acp)
-    (setq acp-logging-enabled nil))
-  (when (and (featurep 'acp) (file-directory-p agent-dir))
     (add-to-list 'load-path agent-dir)
-    (require 'agent-shell)
-
+    (setq acp-logging-enabled nil)
+    (autoload 'agent-shell "agent-shell" nil t)
     (global-set-key (kbd "C-c k") #'agent-shell)
-    (setq agent-shell-default-client
-          (acp-make-client :command (expand-file-name "~/.toolbox/bin/kiro-cli")
-                           :command-params '("acp" "--trust-all-tools")))))
+    (with-eval-after-load 'agent-shell
+      (setq agent-shell-default-client
+            (acp-make-client :command (expand-file-name "~/.toolbox/bin/kiro-cli")
+                             :command-params '("acp" "--trust-all-tools"))))))
 
 ;; ── Process manager (proced) ──────────────────────────────────────
 
@@ -421,25 +421,20 @@
 ;; ── Misc ────────────────────────────────────────────────────────
 
 (use-package restclient :defer t)
-(use-package gruvbox-theme :defer t)
-(use-package zenburn-theme :defer t)
 
-;; ── Time-based theme switching ──────────────────────────────────
-;; Day (7am–7pm): zenburn
-;; Night (7pm–7am): modus-vivendi
+;; ── Theme ───────────────────────────────────────────────────────
+;; Ochre Dim, matching Ghostty and tmux. It isn't on MELPA yet, so load it
+;; from the ochre-theme submodule at the root of the dotfiles repo. This file
+;; is a symlink into that repo, hence `file-truename'.
 
-(defun my/load-theme-by-time ()
-  "Load theme based on time of day."
-  (let ((hour (string-to-number (format-time-string "%H"))))
+(let* ((file (file-truename (or load-file-name buffer-file-name)))
+       (root (locate-dominating-file file "ochre-theme"))
+       (dir (and root (expand-file-name "ochre-theme/emacs" root))))
+  (if (not (and dir (file-exists-p (expand-file-name "ochre-dim-theme.el" dir))))
+      (display-warning 'dotfiles "No Ochre theme: run `git submodule update --init' in the dotfiles repo")
+    (add-to-list 'custom-theme-load-path dir)
     (mapc #'disable-theme custom-enabled-themes)
-    (if (and (>= hour 7) (< hour 19))
-        (load-theme 'zenburn t)
-      (load-theme 'modus-vivendi t))))
-
-(my/load-theme-by-time)
-
-;; Re-check every hour
-(run-at-time "01:00:00" 3600 #'my/load-theme-by-time)
+    (load-theme 'ochre-dim t)))
 
 ;; ── Eshell prompt ────────────────────────────────────────────────
 
@@ -453,10 +448,10 @@
            (dir (abbreviate-file-name (eshell/pwd)))
            (basename (file-name-nondirectory (directory-file-name dir)))
            (basename (if (string= basename "") "~" basename))
-           (green "#98971a")
-           (red "#cc241d")
-           (cyan "#689d6a")
-           (white "#ebdbb2"))
+           (green "#99b578")
+           (red "#eb7357")
+           (cyan "#63ae9d")
+           (white "#c2b291"))
       (concat
        (propertize "φ" 'face `(:foreground ,(if (= last-status 0) green red)))
        " "

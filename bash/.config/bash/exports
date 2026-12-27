@@ -19,14 +19,20 @@ export LANG="${LANG:-en_US.UTF-8}"
 
 # GPG configuration — must be set fresh each shell (not cached). Only on a
 # terminal: without one, tty prints "not a tty" into the variable.
+# zsh already has the name in TTY, which saves a subprocess.
 if [[ -t 0 ]]; then
-    GPG_TTY=$(tty)
+    GPG_TTY=${ZSH_VERSION:+$TTY}
+    GPG_TTY=${GPG_TTY:-$(tty)}
     export GPG_TTY
 fi
 
 # Less configuration
 export LESS="-R -F -X"
 export LESSHISTFILE="-"
+
+# bat's `ansi` theme uses the terminal's own 16 colors, so it follows the
+# terminal theme (Ochre Dim in Ghostty). fzf's file preview uses bat too.
+export BAT_THEME="ansi"
 
 # Development tools
 # Note: GREP_OPTIONS is deprecated and removed in newer grep versions.

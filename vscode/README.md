@@ -16,6 +16,7 @@ VSCode naturally follows XDG specification on Linux/macOS by storing settings in
 - Activity bar hidden for cleaner interface
 - Minimap disabled
 - Breadcrumbs disabled
-- Block cursor style
-- Gruvbox Dark (Medium) theme
+- Block cursor, no blinking (editor and terminal)
+- Ochre Dim theme (`sunhick.ochre-theme` extension). Install it from the
+  submodule with `make -C ochre-theme install-vscode` (needs Node)
 - Auto-trim whitespace on save

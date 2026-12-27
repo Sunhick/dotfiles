@@ -3,47 +3,15 @@
 # which bashrc sources before this one.
 # shellcheck disable=SC2154
 
-# Prompt glyph
-start_glyph='β'
-end_glyph='❯'
+# Prompt glyph, coloured by the last command's exit status. Single-width
+# (Greek letters like β are East Asian "ambiguous" width and can throw off
+# cursor placement in some terminals/fonts).
+prompt_glyph='»'
+unset start_glyph end_glyph 2>/dev/null
 
-# git's own prompt helper (__git_ps1), shipped with git. It handles detached
-# HEAD, rebase/merge/bisect states and is cheaper than a hand-rolled
-# `git rev-parse` call. Dirty/untracked markers stay off: they run
-# `git diff`/`git ls-files` on every prompt, which is slow in big repos.
-if ! declare -F __git_ps1 >/dev/null; then
-    for _git_prompt in \
-        "/opt/homebrew/opt/git/etc/bash_completion.d/git-prompt.sh" \
-        "/opt/homebrew/etc/bash_completion.d/git-prompt.sh" \
-        "/usr/local/etc/bash_completion.d/git-prompt.sh" \
-        "/usr/lib/git-core/git-sh-prompt" \
-        "/usr/share/git-core/contrib/completion/git-prompt.sh" \
-        "/usr/share/git/completion/git-prompt.sh"; do
-        if [[ -r "$_git_prompt" ]]; then
-            source "$_git_prompt"
-            break
-        fi
-    done
-    unset _git_prompt
-fi
-
-# Git branch for the prompt: " (branch)" in a repo, empty elsewhere
-git_branch() {
-    local branch
-    if declare -F __git_ps1 >/dev/null; then
-        branch=$(__git_ps1 '%s')
-    else
-        branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-    fi
-    if [[ -n "$branch" ]]; then
-        # PS1 is expanded again when shown (promptvars), so a branch named
-        # e.g. `$(cmd)` in a cloned repo would run cmd. Escape \ $ and `.
-        branch=${branch//\\/\\\\}
-        branch=${branch//\$/\\\$}
-        branch=${branch//\`/\\\`}
-        printf ' %s(%s)%s' "${bold_blue}" "${branch}" "${reset_color}"
-    fi
-}
+# No git branch in the prompt (deliberate). Drop any helper left over from
+# an older version of this file when it's re-sourced in a running shell.
+unset -f git_branch 2>/dev/null
 
 # Run a function from PROMPT_COMMAND without dropping hooks other tools
 # (iTerm2, zoxide, mise, direnv) put there. Prepended, so it sees the last
@@ -81,24 +49,30 @@ prompt_command() {
         prompt+="${bold_orange}[${AWS_PROFILE}]${reset_color} "
     fi
 
-    # Status indicator based on last exit code
-    if [[ "$last_exit_code" -ne 0 ]]; then
-        prompt+="${bold_red}${start_glyph}${reset_color} "
-    else
-        prompt+="${bold_green}${start_glyph}${reset_color} "
-    fi
-
     # Current working directory
-    prompt+="${bold_cyan}\W${reset_color}"
+    prompt+="${bold_cyan}\W${reset_color} "
 
-    # Git branch if in a git repository
-    prompt+="$(git_branch)"
-
-    # Final prompt character
-    prompt+=" ${bold_white}${end_glyph}${reset_color} "
+    # Prompt glyph: green after success, red after a failed command
+    if [[ "$last_exit_code" -ne 0 ]]; then
+        prompt+="${bold_red}${prompt_glyph}${reset_color} "
+    else
+        prompt+="${bold_green}${prompt_glyph}${reset_color} "
+    fi
 
     # Set terminal title: user:dirname
     prompt="\[\e]0;\u:\W\a\]${prompt}"
+
+    # Steady block cursor (DECSCUSR 2), in case a program left it a bar.
+    # Done here rather than by Ghostty's shell integration so it also
+    # happens in shells on ssh hosts.
+    [[ "$TERM" == linux ]] || prompt="\[\e[2 q\]${prompt}"
+
+    # Turn off mouse reporting, focus events and modifyOtherKeys. A program
+    # that died without resetting them (remote tmux when ssh drops after
+    # sleep, a killed `emacs -nw`) leaves clicks typed as `0;102;32M` and
+    # Ctrl keys as `27;5;97~`. Bracketed paste (2004) is left on;
+    # readline uses it.
+    [[ "$TERM" == linux ]] || prompt="\[\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?1015l\e[?1004l\e[>4m\]${prompt}"
 
     PS1="$prompt"
     PS2="${bold_yellow}>${reset_color} "
@@ -117,7 +91,7 @@ if [[ -n "$INSIDE_EMACS" ]]; then
         else
             indicator="φ"
         fi
-        PS1="${indicator} \W ❯ "
+        PS1="${indicator} \W » "
         return "$last_exit"
     }
     _prompt_command_add _emacs_prompt_command

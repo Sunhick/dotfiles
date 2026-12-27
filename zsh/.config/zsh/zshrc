@@ -1,0 +1,233 @@
+# Interactive zsh configuration. Mirrors bash/bashrc section by section;
+# files that are plain portable shell (exports, aliases) are shared with
+# the bash package instead of copied.
+
+# XDG Base Directory Specification
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+
+ZSH_CONFIG_DIR="${XDG_CONFIG_HOME}/zsh"
+BASH_CONFIG_DIR="${XDG_CONFIG_HOME}/bash"   # shared portable files
+
+# Safe source function
+include() {
+    if [[ -f "$1" ]]; then
+        source "$1"
+    elif [[ "${2:-}" != "optional" ]]; then
+        echo "Warning: Could not source $1" >&2
+    fi
+}
+
+# Detect Docker environment
+if [[ -f "/.dockerenv" ]]; then
+    include "${ZSH_CONFIG_DIR}/dockerrc" "optional"
+    return
+fi
+
+# Load shell options first (bash: shopt)
+include "${ZSH_CONFIG_DIR}/options"
+
+# Key bindings (bash: readline/inputrc). Skip inside Emacs, where line
+# editing is unavailable.
+if [[ -z "$INSIDE_EMACS" && "$TERM" != "dumb" ]]; then
+    include "${ZSH_CONFIG_DIR}/keys"
+fi
+
+# Load environment variables
+include "${BASH_CONFIG_DIR}/exports"
+
+# Load history configuration
+include "${ZSH_CONFIG_DIR}/history" "optional"
+
+# Load prompt (colors are inline %F{N} codes, so no colors file)
+include "${ZSH_CONFIG_DIR}/prompt"
+
+# Load aliases
+include "${BASH_CONFIG_DIR}/aliases"
+# zsh's `history` lists only the last 16 lines; show all, with timestamps
+# (bash: HISTTIMEFORMAT). `h` expands through this alias.
+alias history='fc -il 1'
+alias reload='source "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/zshrc"'
+
+# Load OS-specific configuration
+case "$OSTYPE" in
+    darwin*) include "${ZSH_CONFIG_DIR}/darwin" ;;
+    linux*)  include "${ZSH_CONFIG_DIR}/linux" ;;
+esac
+
+# Tool aliases need the OS file's PATH and must override its ls aliases
+_modern_tool_aliases
+unset -f _modern_tool_aliases
+
+# Completion. bash loads only git's completion; zsh's own completion
+# covers git and much more. The dump is cached under XDG_CACHE_HOME and
+# its security check runs at most once a day. bashcompinit lets the
+# `complete` calls in the shared work files (aws, mechanic, nvm) work.
+if [[ -z "$INSIDE_EMACS" && "$TERM" != "dumb" ]]; then
+    autoload -Uz compinit bashcompinit
+    _zcompdump="${XDG_CACHE_HOME}/zsh/zcompdump-${ZSH_VERSION}"
+    [[ -d "${_zcompdump:h}" ]] || mkdir -p "${_zcompdump:h}"
+    # The (#q...) age check needs extended_glob; enable it only here so
+    # `^` and `#` keep their usual meaning at the prompt (e.g. HEAD^).
+    _zcompstale=0
+    () {
+        setopt local_options extended_glob
+        [[ -n ${_zcompdump}(#qN.mh+24) || ! -s "$_zcompdump" ]] && _zcompstale=1
+    }
+    if (( _zcompstale )); then
+        compinit -d "$_zcompdump"
+        # compinit leaves an unchanged dump alone; touch it, or every start
+        # from now on would count as stale and redo the full check.
+        touch "$_zcompdump"
+    else
+        compinit -C -d "$_zcompdump"
+    fi
+    bashcompinit
+    unset _zcompdump _zcompstale
+
+    # Match readline's inputrc: case-insensitive, up to 200 matches before
+    # asking. zsh's default auto_list already lists on the first ambiguous
+    # Tab (show-all-if-ambiguous).
+    zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+    zstyle ':completion:*' cache-path "${XDG_CACHE_HOME}/zsh/compcache"
+    LISTMAX=200
+fi
+
+# Source a tool's generated shell init, cached under ~/.cache/zsh and
+# regenerated only when the tool's binary is newer than the cache.
+# Usage: _cached_init NAME CMD [ARGS...]
+_cached_init() {
+    local name=$1 bin cache
+    shift
+    command -v "$1" >/dev/null || return 0
+    # `=NAME` expands to the command's path. $(command -v) would cost a
+    # subshell, and $commands scans all of PATH on first use (~8 ms).
+    bin=${~:-=$1}
+    cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/${name}_init.zsh"
+    if [[ ! -s "$cache" || "$bin" -nt "$cache" ]]; then
+        [[ -d "${cache:h}" ]] || mkdir -p "${cache:h}"
+        "$@" > "$cache" 2>/dev/null || { rm -f "$cache"; return 0; }
+    fi
+    source "$cache"
+}
+
+# zoxide: `z foo` jumps to the most used directory matching foo, `zi` picks
+# interactively with fzf. Plain `cd` is unchanged.
+_cached_init zoxide zoxide init zsh
+unset -f _cached_init
+
+# mise: per-project tool versions (node, python, go, ...) from mise.toml or
+# .tool-versions. Once active it runs a ~20 ms process before every prompt,
+# so activate it only on reaching a directory with a mise config (or when
+# there is a global one), or on the first `mise` command. Its output is not
+# cached: it contains the PATH of the shell that generated it.
+if command -v mise >/dev/null; then
+    _mise_has_config() {
+        local dir=$PWD f
+        for f in "${XDG_CONFIG_HOME}/mise" /etc/mise; do
+            [[ -e "$f/config.toml" || -d "$f/conf.d" ]] && return 0
+        done
+        while true; do
+            for f in {,.}mise.toml {,.}mise.local.toml {,.}mise/config.toml \
+                     .config/mise.toml .config/mise/config.toml .tool-versions; do
+                [[ -e "${dir%/}/$f" ]] && return 0
+            done
+            [[ "$dir" == / ]] && return 1
+            dir=${dir:h}
+        done
+    }
+    _mise_activate() {
+        add-zsh-hook -d precmd _mise_lazy
+        add-zsh-hook -d chpwd _mise_lazy
+        unfunction mise _mise_has_config
+        eval "$(command mise activate zsh)"
+    }
+    _mise_lazy() { ! _mise_has_config || _mise_activate }
+    mise() { _mise_activate; mise "$@" }
+    autoload -Uz add-zsh-hook
+    add-zsh-hook precmd _mise_lazy
+    add-zsh-hook chpwd _mise_lazy
+fi
+
+# Load fzf keybindings (Ctrl-R, Ctrl-T, Alt-C)
+if [[ -z "$INSIDE_EMACS" ]]; then
+    include "${XDG_CONFIG_HOME}/fzf/fzf.zsh" "optional"
+fi
+
+# Load dir_colors for ls coloring (cached to avoid subprocess on every shell)
+_dircolors_cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/dir_colors.sh"
+if [[ ! -f "$_dircolors_cache" || "${BASH_CONFIG_DIR}/dir_colors" -nt "$_dircolors_cache" ]]; then
+    [[ -d "${_dircolors_cache:h}" ]] || mkdir -p "${_dircolors_cache:h}"
+    for _dircolors in gdircolors dircolors; do
+        if command -v "$_dircolors" >/dev/null 2>&1; then
+            if [[ -f "${BASH_CONFIG_DIR}/dir_colors" ]]; then
+                "$_dircolors" -b "${BASH_CONFIG_DIR}/dir_colors" > "$_dircolors_cache"
+            else
+                "$_dircolors" -b > "$_dircolors_cache"
+            fi
+            break
+        fi
+    done
+    unset _dircolors
+fi
+[[ -f "$_dircolors_cache" ]] && source "$_dircolors_cache"
+unset _dircolors_cache
+# Colour completion lists like ls (readline: colored-stats)
+[[ -n "$LS_COLORS" ]] && zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# Load local machine-specific overrides
+include "${XDG_CONFIG_HOME}/work/zsh/local" "optional"
+
+# Plugins that replace ble.sh (bash only): fzf-tab, autosuggestions and
+# syntax highlighting. Each is loaded from the first location that has it.
+# Order matters:
+#   fzf-tab        after compinit, replaces the completion menu with fzf
+#   autosuggest    any time after widgets are defined
+#   highlighting   last: it must wrap every widget defined above
+# They take longer than the rest of this file together, so they load just
+# after the first prompt is drawn: zle calls the `zle -F` handler once it is
+# waiting for input, and /dev/null is always readable.
+if [[ -z "$INSIDE_EMACS" && "$TERM" != "dumb" ]]; then
+    _zplug_source() {
+        local _zdir _zfile
+        for _zdir in "${HOMEBREW_PREFIX:-/opt/homebrew}/share" /usr/local/share \
+                     /home/linuxbrew/.linuxbrew/share /usr/share /usr/share/zsh/plugins; do
+            for _zfile in "$_zdir/$1/$1.zsh" "$_zdir/$1/$2"; do
+                if [[ -f "$_zfile" ]]; then
+                    source "$_zfile"
+                    return 0
+                fi
+            done
+        done
+        return 1
+    }
+
+    _zplug_load() {
+        # Run once: drop the handler and close its descriptor
+        local fd=$1
+        zle -F $fd
+        exec {fd}<&-
+
+        # fzf-tab: its Homebrew path is share/fzf-tab/fzf-tab.zsh
+        _zplug_source fzf-tab fzf-tab.zsh
+        # Same grey as ble.sh's auto_complete face
+        typeset -g ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
+        # Wrap the widgets once, not again before every prompt
+        typeset -g ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+        _zplug_source zsh-autosuggestions zsh-autosuggestions.zsh
+        _zplug_source zsh-syntax-highlighting zsh-syntax-highlighting.zsh
+        # Autosuggestions sets itself up in a precmd hook, which has already
+        # passed for this prompt
+        (( $+functions[_zsh_autosuggest_start] )) && _zsh_autosuggest_start
+
+        unfunction _zplug_source _zplug_load
+    }
+    # Not on `reload`: the plugins are already in place
+    if (( ! $+functions[_zsh_autosuggest_start] && ! $+functions[_zsh_highlight] )); then
+        exec {_zplug_fd}</dev/null
+        zle -F $_zplug_fd _zplug_load
+        unset _zplug_fd
+    fi
+fi

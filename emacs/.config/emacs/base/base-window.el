@@ -32,8 +32,11 @@
 ;; Yeah, I'm keeping the text menu at the top. It doesn't
 ;; bother me. Whereas the toolbar i never use it and just
 ;; occupies space.
-(tool-bar-mode -1)
-(scroll-bar-mode -1)
+;; Builds without GUI support (e.g. the cloud desktop) don't define these.
+(when (fboundp 'tool-bar-mode)
+  (tool-bar-mode -1))
+(when (fboundp 'scroll-bar-mode)
+  (scroll-bar-mode -1))
 
 (when (fboundp 'pixel-scroll-precision-mode)
   (pixel-scroll-precision-mode 1))

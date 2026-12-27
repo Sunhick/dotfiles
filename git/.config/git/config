@@ -97,6 +97,17 @@
 [color]
     ui = auto
 
+# Diff colours from the terminal's own 16 colors, so they follow its theme
+# (Ochre Dim in Ghostty). Context lines use the terminal's text color, and
+# moved lines (diff.colorMoved = zebra) keep git's default colours.
+[color "diff"]
+    meta = yellow bold          # diff --git / index / --- / +++ headers
+    frag = blue bold            # @@ hunk headers
+    func = cyan                 # function name after @@
+    old = red                   # removed (-) lines
+    new = green                 # added (+) lines
+    whitespace = red reverse    # trailing whitespace on added lines
+
 # List output (branch, tag, status untracked) in columns when on a terminal
 [column]
     ui = auto

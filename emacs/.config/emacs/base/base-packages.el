@@ -20,9 +20,8 @@
     (push dir exec-path)))
 (setenv "PATH" (mapconcat #'identity exec-path ":"))
 
+;; Startup already activated packages (see early-init.el).
 (require 'package)
-
-(package-initialize)
 
 (add-to-list 'package-archives
              '("melpa" . "https://melpa.org/packages/"))

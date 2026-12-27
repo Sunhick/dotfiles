@@ -38,17 +38,67 @@
 ;;           (height . 67))))
 (require 'base-window)
 
-;; Open frames maximized (fills screen, stays in current workspace)
-(add-to-list 'default-frame-alist '(fullscreen . maximized))
+;; Frames open at the default size (not maximized or fullscreen).
+;; Toggle with M-F10 (maximize) or F11 (fullscreen) when needed.
 
-;; For daemon mode: apply to each new client frame
+;; ── Remember frame size and position ───────────────────────────
+;; The last GUI frame's geometry is saved to
+;; $XDG_DATA_HOME/emacs/frame-geometry.eld when it is closed or Emacs
+;; exits, and restored on the next start: size and position for the
+;; first frame, size only for later frames (e.g. `emacsclient -c'), so
+;; they don't stack exactly on top of each other.
+(defvar my/frame-geometry-file
+  (expand-file-name "emacs/frame-geometry.eld" xdg-data-home)
+  "File holding the last saved GUI frame geometry.")
+
+(defun my/frame-geometry-save (&optional frame)
+  "Save FRAME's (or the selected frame's) geometry, if it is graphical."
+  (let ((frame (or frame (selected-frame))))
+    (when (and (frame-live-p frame) (display-graphic-p frame))
+      (let* ((fullscreen (frame-parameter frame 'fullscreen))
+             (pos (frame-position frame))
+             (geometry
+              (if fullscreen
+                  `((fullscreen . ,fullscreen))
+                `((left . ,(car pos))
+                  (top . ,(cdr pos))
+                  (width . (text-pixels . ,(frame-text-width frame)))
+                  (height . (text-pixels . ,(frame-text-height frame)))))))
+        (with-temp-file my/frame-geometry-file
+          (prin1 geometry (current-buffer)))))))
+
+(defun my/frame-geometry-load ()
+  "Return the saved frame geometry alist, or nil."
+  (when (file-readable-p my/frame-geometry-file)
+    (ignore-errors
+      (with-temp-buffer
+        (insert-file-contents my/frame-geometry-file)
+        (read (current-buffer))))))
+
+(defun my/frame-geometry-save-on-delete (frame)
+  "Save FRAME's geometry when it is the last GUI frame being closed."
+  (when (and (display-graphic-p frame)
+             (not (seq-some (lambda (f) (and (not (eq f frame))
+                                             (display-graphic-p f)))
+                            (frame-list))))
+    (my/frame-geometry-save frame)))
+
+(let ((geometry (my/frame-geometry-load)))
+  (when geometry
+    (setq initial-frame-alist (append geometry initial-frame-alist))
+    (dolist (key '(width height fullscreen))
+      (when-let* ((param (assq key geometry)))
+        (add-to-list 'default-frame-alist param)))))
+
+(add-hook 'kill-emacs-hook #'my/frame-geometry-save)
+(add-hook 'delete-frame-functions #'my/frame-geometry-save-on-delete)
+
+;; For daemon mode: bring each new client frame to the foreground
 (defun my/setup-frame (&optional frame)
-  "Configure FRAME as maximized and bring to foreground."
+  "Bring FRAME to the foreground."
   (with-selected-frame (or frame (selected-frame))
-    (when (display-graphic-p)
-      (set-frame-parameter nil 'fullscreen 'maximized)
-      (when (eq system-type 'darwin)
-        (ns-do-applescript "tell application \"Emacs\" to activate")))))
+    (when (and (display-graphic-p) (eq system-type 'darwin))
+      (ns-do-applescript "tell application \"Emacs\" to activate"))))
 
 (add-hook 'after-make-frame-functions #'my/setup-frame)
 
@@ -64,7 +114,7 @@
 (setq ring-bell-function
       (lambda ()
         (let ((orig-bg (face-background 'mode-line)))
-          (set-face-background 'mode-line "#d65d0e") ; gruvbox orange
+          (set-face-background 'mode-line "#eb7357") ; cinnabar, as tmux's bell
           (run-with-timer 0.1 nil
                           (lambda (bg) (set-face-background 'mode-line bg))
                           orig-bg))))
@@ -83,7 +133,7 @@
 ;; I hate typing. Especially when emacs prompts
 ;; me with yes/no and i type 'y' or 'n' in a hurry
 ;; remap yes/no to y/n
-(fset 'yes-or-no-p 'y-or-n-p)
+(setq use-short-answers t)
 
 ;; Enable visual line mode
 (global-visual-line-mode 1)
@@ -94,8 +144,11 @@
 ;; 80 chars is a good width.
 (set-default 'fill-column 80)
 
-;; No blinking cursor
+;; Block cursor, no blinking. In a terminal, a non-nil `visible-cursor'
+;; makes Emacs ask for the terminal's blinking cursor.
+(setq-default cursor-type 'box)
 (blink-cursor-mode 0)
+(setq visible-cursor nil)
 
 ;; Display line & column numbers
 (setq line-number-mode t)

@@ -41,11 +41,6 @@
 (if (file-exists-p custom-file)
     (load custom-file))
 
-;; Raise GC threshold during init for faster startup, reset after
-(setq gc-cons-threshold most-positive-fixnum)
-(add-hook 'emacs-startup-hook
-          (lambda () (setq gc-cons-threshold (* 20 1024 1024))))
-
 ;; save the previous locations of opened files (XDG compliant)
 (require 'saveplace)
 (setq-default save-place t)
@@ -82,6 +77,31 @@
 (unless window-system
   (global-set-key (kbd "<mouse-4>") 'scroll-down-line)
   (global-set-key (kbd "<mouse-5>") 'scroll-up-line))
+
+;; Terminal frames (emacs -nw / emacsclient -t in Ghostty or tmux):
+;; - setSelection/getSelection: kill and yank go through the system
+;;   clipboard via OSC 52 (also over SSH).  Ghostty allows both
+;;   (clipboard-read/write = allow); tmux needs `set-clipboard on`.
+;; - modifyOtherKeys: lets C-<punct> and C-S-<key> chords reach Emacs.
+;; Read by term/xterm.el, which also loads for TERM=xterm-ghostty.
+(defvar xterm-extra-capabilities)
+(setq xterm-extra-capabilities '(getSelection setSelection modifyOtherKeys))
+
+;; Terminal frames draw the side-by-side window divider with ASCII `|',
+;; which shows as a dashed line.  Use the box-drawing `│' (U+2502) so it
+;; joins into a solid line.  GUI frames ignore this slot.  Stacked
+;; windows have no divider in a terminal; the mode line separates them.
+(unless standard-display-table
+  (setq standard-display-table (make-display-table)))
+(set-display-table-slot standard-display-table 'vertical-border
+                        (make-glyph-code ?│ 'vertical-border))
+
+;; Run a server from the GUI so `emacsclient -t' (the `et' alias and
+;; $EDITOR) opens in this session instead of starting a second daemon.
+(when (display-graphic-p)
+  (require 'server)
+  (unless (server-running-p)
+    (server-start)))
 
 ;; setup tramp (deferred — tramp is heavy)
 (with-eval-after-load 'tramp

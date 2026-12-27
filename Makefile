@@ -6,11 +6,11 @@ include make/log.mk
 UNAME_S := $(shell uname -s)
 
 # Packages by group (flat structure). Add a new package to one group only.
-SHELL_PKGS   := bash
+SHELL_PKGS   := bash zsh
 EDITOR_PKGS  := emacs nano vscode
 DEV_PKGS     := git
-DESKTOP_PKGS := i3 terminal
-TOOL_PKGS    := tmux fzf ripgrep inputrc blesh curlrc editorconfig gnupg htop
+DESKTOP_PKGS := i3 terminal ghostty
+TOOL_PKGS    := tmux fzf ripgrep inputrc blesh curlrc editorconfig gnupg htop zmk-battery
 
 # Every package (each gets `make <pkg>` / `make rm-<pkg>` targets)
 ALL_PKGS := $(SHELL_PKGS) $(EDITOR_PKGS) $(DEV_PKGS) $(DESKTOP_PKGS) $(TOOL_PKGS)
@@ -33,16 +33,20 @@ XDG_DATA   := $(or $(XDG_DATA_HOME),$(HOME)/.local/share)
 XDG_CACHE  := $(or $(XDG_CACHE_HOME),$(HOME)/.cache)
 XDG_STATE  := $(or $(XDG_STATE_HOME),$(HOME)/.local/state)
 
-# tmux plugin manager (tmux-modern.conf loads it from here)
-TPM_DIR := $(XDG_DATA)/tmux/plugins/tpm
+# ble.sh: source clone (re-fetchable, so it lives in the cache) and install
+# dir (bashrc sources $(BLESH_DIR)/ble.sh). At runtime ble.sh itself keeps its
+# cache in $XDG_CACHE_HOME/blesh and state in $XDG_STATE_HOME/blesh.
+BLESH_REPO := https://github.com/akinomyoga/ble.sh
+BLESH_SRC  := $(XDG_CACHE)/blesh-src
+BLESH_DIR  := $(XDG_DATA)/blesh
 
 # Backup
 BACKUP_DIR    := $(HOME)/.dotfiles-backup/$(shell date +%Y%m%d_%H%M%S)
 LATEST_BACKUP := $(HOME)/.dotfiles-backup/latest
 
-.PHONY: help install adopt safe-install sync plan ls doctor \
+.PHONY: help submodules install adopt safe-install sync plan ls doctor \
 	check-stow backup restore list-backups prune-backups \
-	shell editors development desktop tools prune deps tpm bootstrap \
+	shell editors development desktop tools prune deps blesh-install bootstrap \
 	$(ALL_PKGS) $(addprefix rm-,$(ALL_PKGS)) $(addsuffix .restow,$(ALL_PKGS))
 
 help:
@@ -50,7 +54,7 @@ help:
 	@echo "==================="
 	@echo ""
 	@echo "Targets:"
-	@echo "  bootstrap     - New machine: deps, install, tpm"
+	@echo "  bootstrap     - New machine: deps, install"
 	@echo "  deps          - Install packages (Brewfile / apt list)"
 	@echo "  install       - Install all packages"
 	@echo "  adopt         - Install all (adopt existing files)"
@@ -60,7 +64,7 @@ help:
 	@echo "  ls            - List available packages"
 	@echo "  doctor        - Health check"
 	@echo "  prune         - Remove broken symlinks"
-	@echo "  tpm           - Install the tmux plugin manager"
+	@echo "  blesh-install - Build/update ble.sh into $(BLESH_DIR)"
 	@echo ""
 	@echo "Groups:"
 	@echo "  shell         - $(SHELL_PKGS)"
@@ -75,16 +79,20 @@ help:
 check-stow:
 	@which stow > /dev/null || ($(call log,fail,GNU Stow is not installed) && exit 1)
 
+# The Ochre theme (Emacs, Ghostty). Only fetched when missing, so a checkout
+# you moved to another commit stays there.
+submodules:
+	@[ -e ochre-theme/emacs ] || git submodule update --init ochre-theme
+
 # ── Core targets ──────────────────────────────────────────────────
-install: check-stow $(OS_PKGS)
+install: check-stow submodules $(OS_PKGS)
 safe-install: backup install
 
-# New machine: install tools first (that brings stow), then link and add TPM.
+# New machine: install tools first (that brings stow), then link.
 # Sub-makes keep the order even under `make -j`.
 bootstrap:
 	@$(MAKE) --no-print-directory deps
 	@$(MAKE) --no-print-directory install
-	@$(MAKE) --no-print-directory tpm
 
 deps:
 	@case "$(UNAME_S)" in \
@@ -103,14 +111,24 @@ deps:
 		*) $(call log,warn,Unsupported OS $(UNAME_S): install tools by hand) ;; \
 	esac
 
-tpm:
-	@if [ -x "$(TPM_DIR)/tpm" ]; then \
-		$(call log,ok,TPM already installed at $(TPM_DIR)); \
+# Clone (or fast-forward) ble.sh and install it. INSDIR/INSDIR_DOC are passed
+# explicitly (same layout as ble.sh's XDG_DATA_HOME default), so PREFIX or
+# DESTDIR in the environment can't redirect the install. Needs gawk.
+blesh-install:
+	@command -v gawk >/dev/null 2>&1 || { $(call log,fail,gawk is required to build ble.sh); exit 1; }
+	@if [ -d "$(BLESH_SRC)/.git" ]; then \
+		$(call log,info,Updating ble.sh in $(BLESH_SRC)...); \
+		git -C "$(BLESH_SRC)" pull --ff-only -q && \
+		git -C "$(BLESH_SRC)" submodule update --init --recursive -q; \
 	else \
-		git clone --depth 1 https://github.com/tmux-plugins/tpm "$(TPM_DIR)" && \
-		$(call log,ok,TPM installed at $(TPM_DIR)) && \
-		echo "  In tmux, press prefix + I to install the plugins"; \
+		$(call log,info,Cloning ble.sh into $(BLESH_SRC)...); \
+		mkdir -p "$(dir $(BLESH_SRC))" && \
+		git clone -q --recursive --depth 1 --shallow-submodules "$(BLESH_REPO)" "$(BLESH_SRC)"; \
 	fi
+	@$(MAKE) --no-print-directory -C "$(BLESH_SRC)" install \
+		INSDIR="$(BLESH_DIR)" INSDIR_DOC="$(XDG_DATA)/doc/blesh" >/dev/null
+	@$(call log,ok,ble.sh installed at $(BLESH_DIR)) && \
+		echo "  Open a new shell (or run ble-reload) to use it"
 
 # --adopt moves existing files from $HOME into the repo, replacing tracked
 # content. Require a clean tree so the result can be reviewed and reverted.
@@ -131,7 +149,7 @@ adopt: check-stow
 		echo "  Discard with: git checkout -- <file>"; \
 	fi
 
-sync: check-stow $(addsuffix .restow,$(OS_PKGS))
+sync: check-stow submodules $(addsuffix .restow,$(OS_PKGS))
 
 # ── Group targets ─────────────────────────────────────────────────
 shell: check-stow $(SHELL_PKGS)
@@ -206,8 +224,8 @@ prune:
 # ── Backup / Restore ──────────────────────────────────────────────
 # Paths (relative to $HOME) that the packages manage. Backups copy what the
 # links point to (cp -L), so a backup holds real files, not links into the repo.
-BACKUP_PATHS := .bashrc .bash_profile .gitconfig .editorconfig .gnupg/gpg.conf \
-	$(addprefix .config/,bash git emacs nano terminal tmux htop ripgrep fzf \
+BACKUP_PATHS := .bashrc .bash_profile .zshrc .zshenv .gitconfig .editorconfig .gnupg/gpg.conf \
+	$(addprefix .config/,bash zsh git emacs nano terminal tmux htop ripgrep fzf \
 	                     readline blesh curl Code)
 
 backup:
