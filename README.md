@@ -27,13 +27,13 @@ Each top-level directory is a Stow package, except `apt/`, `homebrew/`,
 color themes. Emacs and Ghostty load Ochre Dim from it. Update it with
 `git submodule update --remote ochre-theme`.
 
-| Group       | Packages                                                                           |
-| ----------- | ---------------------------------------------------------------------------------- |
-| shell       | bash, zsh                                                                          |
-| editors     | emacs, nano, vscode                                                                |
-| development | git                                                                                |
-| desktop     | ghostty, terminal, i3 (Linux only)                                                 |
-| tools       | tmux, fzf, ripgrep, inputrc, blesh, curlrc, editorconfig, gnupg, htop, zmk-battery |
+| Group       | Packages                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| shell       | bash, zsh                                                                                  |
+| editors     | emacs, nano, vscode                                                                        |
+| development | git                                                                                        |
+| desktop     | ghostty, terminal, i3 (Linux only)                                                         |
+| tools       | tmux, fzf, ripgrep, inputrc, blesh, curlrc, editorconfig, gnupg, htop, zmk-battery, claude |
 
 Install a group with `make <group>`, or one package with `make <package>`.
 
