@@ -78,6 +78,9 @@ if [[ -z "$INSIDE_EMACS" && "$TERM" != "dumb" ]]; then
     }
     if (( _zcompstale )); then
         compinit -d "$_zcompdump"
+        # compinit leaves an unchanged dump alone; touch it, or every start
+        # from now on would count as stale and redo the full check.
+        touch "$_zcompdump"
     else
         compinit -C -d "$_zcompdump"
     fi
@@ -98,7 +101,8 @@ fi
 _cached_init() {
     local name=$1 bin cache
     shift
-    bin=$(command -v "$1") || return 0
+    bin=${commands[$1]}   # no $(command -v): each subshell costs ~2 ms
+    [[ -n "$bin" ]] || return 0
     cache="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/${name}_init.zsh"
     if [[ ! -s "$cache" || "$bin" -nt "$cache" ]]; then
         [[ -d "${cache:h}" ]] || mkdir -p "${cache:h}"
@@ -110,11 +114,40 @@ _cached_init() {
 # zoxide: `z foo` jumps to the most used directory matching foo, `zi` picks
 # interactively with fzf. Plain `cd` is unchanged.
 _cached_init zoxide zoxide init zsh
-
-# mise: per-project tool versions (node, python, go, ...) from .mise.toml or
-# .tool-versions. Before the work overrides, so their PATH choices win.
-_cached_init mise mise activate zsh
 unset -f _cached_init
+
+# mise: per-project tool versions (node, python, go, ...) from mise.toml or
+# .tool-versions. Once active it runs a ~20 ms process before every prompt,
+# so activate it only on reaching a directory with a mise config (or when
+# there is a global one), or on the first `mise` command. Its output is not
+# cached: it contains the PATH of the shell that generated it.
+if (( $+commands[mise] )); then
+    _mise_has_config() {
+        local dir=$PWD f
+        for f in "${XDG_CONFIG_HOME}/mise" /etc/mise; do
+            [[ -e "$f/config.toml" || -d "$f/conf.d" ]] && return 0
+        done
+        while true; do
+            for f in {,.}mise.toml {,.}mise.local.toml {,.}mise/config.toml \
+                     .config/mise.toml .config/mise/config.toml .tool-versions; do
+                [[ -e "${dir%/}/$f" ]] && return 0
+            done
+            [[ "$dir" == / ]] && return 1
+            dir=${dir:h}
+        done
+    }
+    _mise_activate() {
+        add-zsh-hook -d precmd _mise_lazy
+        add-zsh-hook -d chpwd _mise_lazy
+        unfunction mise _mise_has_config
+        eval "$(command mise activate zsh)"
+    }
+    _mise_lazy() { ! _mise_has_config || _mise_activate }
+    mise() { _mise_activate; mise "$@" }
+    autoload -Uz add-zsh-hook
+    add-zsh-hook precmd _mise_lazy
+    add-zsh-hook chpwd _mise_lazy
+fi
 
 # Load fzf keybindings (Ctrl-R, Ctrl-T, Alt-C)
 if [[ -z "$INSIDE_EMACS" ]]; then
@@ -151,6 +184,9 @@ include "${XDG_CONFIG_HOME}/work/zsh/local" "optional"
 #   fzf-tab        after compinit, replaces the completion menu with fzf
 #   autosuggest    any time after widgets are defined
 #   highlighting   last: it must wrap every widget defined above
+# They take longer than the rest of this file together, so they load just
+# after the first prompt is drawn: zle calls the `zle -F` handler once it is
+# waiting for input, and /dev/null is always readable.
 if [[ -z "$INSIDE_EMACS" && "$TERM" != "dumb" ]]; then
     _zplug_source() {
         local _zdir _zfile
@@ -166,12 +202,30 @@ if [[ -z "$INSIDE_EMACS" && "$TERM" != "dumb" ]]; then
         return 1
     }
 
-    # fzf-tab: its Homebrew path is share/fzf-tab/fzf-tab.zsh
-    _zplug_source fzf-tab fzf-tab.zsh
-    # Same grey as ble.sh's auto_complete face
-    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
-    _zplug_source zsh-autosuggestions zsh-autosuggestions.zsh
-    _zplug_source zsh-syntax-highlighting zsh-syntax-highlighting.zsh
+    _zplug_load() {
+        # Run once: drop the handler and close its descriptor
+        local fd=$1
+        zle -F $fd
+        exec {fd}<&-
 
-    unfunction _zplug_source
+        # fzf-tab: its Homebrew path is share/fzf-tab/fzf-tab.zsh
+        _zplug_source fzf-tab fzf-tab.zsh
+        # Same grey as ble.sh's auto_complete face
+        typeset -g ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=8'
+        # Wrap the widgets once, not again before every prompt
+        typeset -g ZSH_AUTOSUGGEST_MANUAL_REBIND=1
+        _zplug_source zsh-autosuggestions zsh-autosuggestions.zsh
+        _zplug_source zsh-syntax-highlighting zsh-syntax-highlighting.zsh
+        # Autosuggestions sets itself up in a precmd hook, which has already
+        # passed for this prompt
+        (( $+functions[_zsh_autosuggest_start] )) && _zsh_autosuggest_start
+
+        unfunction _zplug_source _zplug_load
+    }
+    # Not on `reload`: the plugins are already in place
+    if (( ! $+functions[_zsh_autosuggest_start] && ! $+functions[_zsh_highlight] )); then
+        exec {_zplug_fd}</dev/null
+        zle -F $_zplug_fd _zplug_load
+        unset _zplug_fd
+    fi
 fi
