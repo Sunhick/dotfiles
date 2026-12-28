@@ -114,7 +114,7 @@
 (setq ring-bell-function
       (lambda ()
         (let ((orig-bg (face-background 'mode-line)))
-          (set-face-background 'mode-line "#eb7357") ; cinnabar, as tmux's bell
+          (set-face-background 'mode-line "#d27561") ; cinnabar, as tmux's bell
           (run-with-timer 0.1 nil
                           (lambda (bg) (set-face-background 'mode-line bg))
                           orig-bg))))

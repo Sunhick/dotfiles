@@ -109,11 +109,11 @@
   ;; Todo workflow
   (org-todo-keywords '((sequence "TODO(t)" "IN-PROGRESS(i)" "WAITING(w)" "|" "DONE(d)" "CANCELLED(c)")))
   (org-todo-keyword-faces
-   '(("TODO" . (:foreground "#eb7357" :weight bold))
-     ("IN-PROGRESS" . (:foreground "#d8a246" :weight bold))
-     ("WAITING" . (:foreground "#c57e98" :weight bold))
-     ("DONE" . (:foreground "#99b578" :weight bold))
-     ("CANCELLED" . (:foreground "#9c9076" :weight bold))))
+   '(("TODO" . (:foreground "#d27561" :weight bold))
+     ("IN-PROGRESS" . (:foreground "#d0983c" :weight bold))
+     ("WAITING" . (:foreground "#b57889" :weight bold))
+     ("DONE" . (:foreground "#96ad66" :weight bold))
+     ("CANCELLED" . (:foreground "#92876f" :weight bold))))
   ;; Logging
   (org-log-done 'time)
   (org-log-into-drawer t)
@@ -448,10 +448,10 @@
            (dir (abbreviate-file-name (eshell/pwd)))
            (basename (file-name-nondirectory (directory-file-name dir)))
            (basename (if (string= basename "") "~" basename))
-           (green "#99b578")
-           (red "#eb7357")
-           (cyan "#63ae9d")
-           (white "#c2b291"))
+           (green "#96ad66")
+           (red "#d27561")
+           (cyan "#65a396")
+           (white "#bba883"))
       (concat
        (propertize "φ" 'face `(:foreground ,(if (= last-status 0) green red)))
        " "
